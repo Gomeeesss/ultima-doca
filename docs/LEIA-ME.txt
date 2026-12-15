@@ -1,0 +1,2 @@
+Última Doca - versão para GitHub Pages (sala direta entre navegadores, sem servidor).
+Quem cria a sala roda o jogo no próprio navegador; os outros entram pelo código de 4 letras.

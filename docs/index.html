@@ -240,7 +240,7 @@ function hMsg(c,raw){let d;try{d=typeof raw==='string'?JSON.parse(raw):raw}catch
   if(m.status==='live'&&q&&q.alive&&!q.ai){q.dx=hClamp(+d.dx||0,-1.5,1.5);q.dy=hClamp(+d.dy||0,-1.5,1.5);q.angle=+d.angle||0;q.fire=!!d.fire;q.run=d.sh?1:0;q.lease=.4}
   if(Array.isArray(d.cmds))for(const k of d.cmds.slice(0,20)){if(!Array.isArray(k)||!(k[0]>c.seq))continue;c.seq=k[0];hCmd(room,c,k[1])}}}
 const hRound=(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
-function hTick(){const room=HS.room;if(!room)return;const now=Date.now(),dt=Math.min(.25,(now-HS.lastT)/1000);HS.lastT=now;const m=room.match;
+function hTick(){const room=HS.room;if(!room)return;const now=Date.now();if(now-(room.rs||0)>=1000){room.rs=now;for(const c of room.clients)c.msgs=0}const dt=Math.min(.25,(now-HS.lastT)/1000);HS.lastT=now;const m=room.match;
  room.acc=Math.min(room.acc+dt,.25);
  while(room.acc>=1/60){m.tick(1/60);room.acc-=1/60;if(m.ev.length){room.evBuf.push(...m.ev);m.ev=[]}}
  const iv=room.clients.size>8?75:55;

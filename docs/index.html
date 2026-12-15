@@ -352,7 +352,7 @@ const camLabel=()=>$('camBtn').textContent=camMode==='tps'?'Câmera: 3ª pessoa 
 function toggleCam(){camMode=camMode==='top'?'tps':'top';const p=snap?.p[me];if(camMode==='tps'&&p)tpsYaw=p.angle;if(camMode==='top'&&document.pointerLockElement)document.exitPointerLock();camLabel();try{localStorage.setItem('ud.cam',camMode)}catch{}}
 function toggleGuide(){guideOn=!guideOn;guideLabel();try{localStorage.setItem('ud.guide',guideOn?'on':'off')}catch{}}
 // ---------- sincronização ----------
-function sync(){if(me<0)return;const now=performance.now();
+function sync(){if(me<0)return;if(playing()&&inField()){document.activeElement.blur();try{cv.focus()}catch{}}const now=performance.now();
  if(net.role==='guest'){const p=snap?.p[me];if(now-net.lastIn>=50&&net.ws){net.lastIn=now;const live=snap?.mode==='live'&&p?.alive,I=inputVec(p);emitNet('in',{dx:live?I.dx:0,dy:live?I.dy:0,angle:I.angle,fire:live&&shoot&&!openMap,sh:live&&keys.has('shift')?1:0,cmds:commands})}
   if(snap&&now-net.lastSnap>3500)err='Conexão com o anfitrião perdida…';else err='';return}
  acc=Math.min(acc+(now-last)/1000,.25);last=now;
@@ -371,7 +371,8 @@ $('play').onclick=()=>{audio=true;$('audioBtn').textContent='Som ligado';ambient
 $('pauseBtn').onclick=()=>command('pause');$('mapBtn').onclick=()=>openMap=!openMap;
 $('audioBtn').onclick=()=>{audio=!audio;$('audioBtn').textContent=audio?'Som ligado':'Som desligado';ambient(audio);sfx('cell',1)};
 camLabel();guideLabel();$('camBtn').onclick=toggleCam;$('guideBtn').onclick=toggleGuide;$('howBtn').onclick=()=>{$('how').hidden=!$('how').hidden};try{$('nick').value=localStorage.getItem('ud.nick')||''}catch{}$('mkRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;
-onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(keys.has(k))return;keys.add(k);if(k==='m')openMap=!openMap;if(k==='v')toggleCam();if(k==='g')toggleGuide();let a=({q:'switch',r:'reload',e:'use',' ':'power',f:'power',escape:'pause',enter:'start'})[k];if(a)command(a)};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();shoot=false};
+const inField=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');const playing=()=>snap&&(snap.mode==='drop'||snap.mode==='live');
+onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){if(!playing())return;e.target.blur()}let k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(keys.has(k))return;keys.add(k);if(k==='m')openMap=!openMap;if(k==='v')toggleCam();if(k==='g')toggleGuide();let a=({q:'switch',r:'reload',e:'use',' ':'power',f:'power',escape:'pause',enter:'start'})[k];if(a)command(a)};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();shoot=false};
 
 // ---------- garagem: escolha do modelo e da cor ----------
 function applyPal(s){if(s&&s.p)s.p.forEach((q,i)=>{if(q.co!==undefined)colors[i]=PAL[q.co]||colors[i]})}

@@ -2,21 +2,23 @@ const Engine=(()=>{
 const W=2800,H=1800;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // ---- layout da fábrica (determinístico: todos os clientes geram o mesmo) ----
-const R=mulberry(20261215),ROWS=[150,430,710,1060,1340,1620],SEG=[[120,640],[790,1320],[1480,2010],[2160,2680]];
-const ROWKINDS=[[0,2],[1,3],[3,1],[1,3],[0,2],[2,0]];  // 0 estante · 1 linha · 2 pilha · 3 máquina · 4 carreta
+// ---- mapa "Deserto": duas entradas de bomba, meio e corredor longo (layout original, inspirado em mapas clássicos de 2 sites) ----
 const BLOCKS=[],KINDS=[];
-ROWS.forEach((y,r)=>SEG.forEach(([a,b])=>{const hh=Math.round(60+R()*16),push=(x,yy,w,h)=>{BLOCKS.push([x,yy,w,h]);KINDS.push(ROWKINDS[r][BLOCKS.length%2])};
- if(R()<.62){const l1=Math.round(170+R()*45),l2=Math.round(170+R()*45);push(a+Math.round(R()*20),y,l1,hh);push(b-l2-Math.round(R()*20),y+Math.round(R()*10),l2,hh)}
- else{const l=Math.round(280+R()*140);push(a+Math.round(R()*(b-a-l)),y,l,hh)}}));
-BLOCKS.push([1250,790,300,60]);KINDS.push(4);BLOCKS.push([1250,990,300,60]);KINDS.push(4);
-// [x,y,tipo] — tipo 0 motores · 1 carcaças · 2 kits
-const DEP=[[715,323,0],[2085,323,1],[1400,603,2],[715,1233,1],[2085,1233,2],[1400,1513,0]];
-const DOCK=[[1400,323,0],[715,603,1],[2085,603,2],[1400,1233,1],[715,1513,2],[2085,1513,0]];
-const EXIT=[1400,918],ZC=[1400,900];
-const CELLS=[];for(const x of [420,1050,1750,2400])for(const y of [323,603,918,1233,1513])CELLS.push([x,y]);
-CELLS.push([715,918],[2085,918],[100,900],[2700,900]);
-const ROUTES_F=[[[150,603],[2650,603]],[[150,1233],[2650,1233]],[[715,110],[715,1700]],[[2085,110],[2085,1700]],[[1400,110],[1400,740]],[[1400,1100],[1400,1700]]];
-const ROUTES_O=[[[300,323],[600,323]],[[820,323],[1280,323]],[[1520,323],[1980,323]],[[2200,323],[2600,323]],[[300,1513],[600,1513]],[[820,1513],[1280,1513]],[[1520,1513],[1980,1513]],[[2200,1513],[2600,1513]],[[200,918],[900,918]],[[1900,918],[2600,918]]];
+const BL=(x,y,w,h,k)=>{BLOCKS.push([x,y,w,h]);KINDS.push(k)};
+BL(500,650,750,600,2);
+BL(1550,650,650,600,2);
+BL(850,110,330,450,2);
+BL(2000,110,200,320,2);
+BL(1250,860,130,40,4);
+BL(1500,1400,380,150,0);
+BL(250,200,140,140,0);BL(520,420,130,110,0);
+BL(2400,250,130,130,0);BL(2560,470,110,100,0);
+BL(1500,420,110,90,0);
+BL(250,950,80,80,2);BL(2420,1000,80,80,2);
+BL(900,1450,140,120,0);
+const DEP=[],DOCK=[],EXIT=[-900,-900],ZC=[1400,900];
+const CELLS=[];
+const ROUTES_F=[],ROUTES_O=[];
 const NAMES=['Faísca','Pulso','Lince','Íris','Cobalto','Norte','Âmbar','Vega','Atlas','Brisa','Cometa','Delta','Eco','Fênix','Garra','Haste','Ícaro','Jade'];
 const PERSONAS=['caçador','entregador','cauteloso','caçador','entregador','equilibrado','cauteloso'];
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -53,12 +55,12 @@ function pickTarget(p,stock,demand,t,x0){
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Colhedor',hp:100,sp:1,pw:'Colheita'}];
 const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Sniper',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
-const HEAL=[[700,570],[2100,570],[1400,885],[1400,320],[700,1200],[2100,1200]];
-const WIN=8,PHASE_FREEZE=3.5,PHASE_OVER=4.5,SPEED=160;
+const HEAL=[[300,880],[1400,1050],[2450,900],[1100,1520],[1850,300],[600,330]];
+const WIN=8,PHASE_FREEZE=3.5,PHASE_OVER=4.5,SPEED=180;
 const TEAMS=['Vermelho','Azul'];
-const TSP=[[],[]];{const ys=[320,570,885,1200,1480];for(const y of ys)for(const dx of [150,270]){for(const t of [0,1]){const x=t?W-dx:dx;if(!solid(x,y,16))TSP[t].push([x,y])}}}
+const TSP=[[],[]];{for(const y of [1420,1520,1620])for(const x of [160,260,360])TSP[0].push([x,y]);for(const y of [150,250,350])for(const x of [1400,1550,1700])TSP[1].push([x,y])}
 const SPAWNS=[...TSP[0],...TSP[1]];
-function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:team?Math.PI:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
+function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:Math.atan2(900-y,1400-x),vx:0,vy:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){total=Math.max(2,Math.min(18,total+(total%2)));const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=99999;this.drop=0;
@@ -69,26 +71,27 @@ class Match{
   this.rd={n:1,s:'freeze',tm:PHASE_FREEZE,sc:[0,0],w:-1}}
  roundLen(){return this.opts.dur<=150?75:this.opts.dur>=300?150:105}
  start(n,opts,total=8){if(opts)this.opts={...this.opts,...opts};this.reset(n,total);this.status='live';this.newRound(1,[0,0]);this.emit('b',0,0)}
- emit(k,x,y,a=0,b=0){this.ev.push([k,Math.round(x),Math.round(y),a,b])}
+ emit(k,x,y,a=0,b=0,c=0){this.ev.push(c?[k,Math.round(x),Math.round(y),a,b,c]:[k,Math.round(x),Math.round(y),a,b])}
  setCfg(i,model,col){}
  log(s){this.feed=[...this.feed,s].slice(-4)}
  target(p){return [p.x,p.y]}
  newRound(n,sc){const R={n,s:'freeze',tm:PHASE_FREEZE,sc:[...sc],w:-1};this.rd=R;this.st.forEach(s=>s.ch=60);this.t=0;this.tEnd=this.roundLen();this.shots=[];
-  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:p.tm?Math.PI:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
+  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:Math.atan2(900-sp[1],1400-sp[0]),vx:0,vy:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
   this.log('Rodada '+n+' · '+TEAMS[0]+' '+sc[0]+' x '+sc[1]+' '+TEAMS[1])}
  sync(p){p.ammo=p.mag[p.weapon];p.reserve=p.rs[p.weapon]}
  action(i,k){const p=this.p[i];if(this.status!=='live'||!p||!p.alive||this.paused||this.rd.s!=='run')return;
   if(k==='switch'||k==='w0'||k==='w1'||k==='w2'){const w=k==='switch'?(p.weapon+1)%3:+k[1];if(w!==p.weapon){p.weapon=w;p.reload=0;p.cd=.3;this.sync(p)}}
   if(k==='reload'){const W_=WEAP[p.weapon];if(p.mag[p.weapon]<W_.mag&&p.rs[p.weapon]>0&&!p.reload)p.reload=W_.rl}}
- shoot(p){if(p.god){if(p.cd)return;p.cd=.045;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,1);for(const sp of [-.18,-.09,0,.09,.18]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*900,Math.sin(a)*900,p.i,.9,9999,p.weapon])}return}
+ hit(p,ang,dmg,range,wk){const cx=Math.cos(ang),cy=Math.sin(ang);let L=0;while(L<range&&!solid(p.x+cx*(L+10),p.y+cy*(L+10),2))L+=10;
+  let best=null,bt=1e9;for(const q of this.p){if(q.tm===p.tm||!q.alive)continue;const t=(q.x-p.x)*cx+(q.y-p.y)*cy;if(t<0||t>L)continue;if(Math.abs((q.x-p.x)*cy-(q.y-p.y)*cx)<15&&t<bt){bt=t;best=q}}
+  const e=best?bt:L,ex=p.x+cx*e,ey=p.y+cy*e;this.emit('t',p.x+cx*14,p.y+cy*14,Math.round(ex),Math.round(ey),wk+1);this.emit('w',ex,ey,wk);if(best)this.damage(best,dmg,p.i)}
+ shoot(p){if(p.god){if(p.cd)return;p.cd=.045;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,1);for(const sp of [-.18,-.09,0,.09,.18])this.hit(p,p.angle+sp,9999,3000,p.weapon);return}
   const w=WEAP[p.weapon];if(p.reload||p.cd)return;
   if(p.mag[p.weapon]<=0){if(p.rs[p.weapon])p.reload=w.rl;return}
   const bot=p.i>=this.humans||p.ai,cdm=bot?[2.2,1.6,1.2][this.opts.diff]:1;
   p.mag[p.weapon]--;this.sync(p);p.cd=w.cd*cdm;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  if(p.weapon===2){const a=p.angle+(Math.random()*2-1)*(Math.hypot(p.dx,p.dy)>.1?.12:0),cx=Math.cos(a),cy=Math.sin(a);let L=0;while(L<2200&&!solid(p.x+cx*(L+12),p.y+cy*(L+12),2))L+=12;
-   const ot=p.tm;let best=null,bt=1e9;for(const q of this.p){if(q.tm===ot||!q.alive)continue;const t=(q.x-p.x)*cx+(q.y-p.y)*cy;if(t<0||t>L)continue;if(Math.abs((q.x-p.x)*cy-(q.y-p.y)*cx)<15&&t<bt){bt=t;best=q}}
-   const e=best?bt:L;this.emit('t',p.x,p.y,Math.round(p.x+cx*e),Math.round(p.y+cy*e));this.emit('w',p.x+cx*e,p.y+cy*e,2);if(best)this.damage(best,w.dmg,p.i);return}
-  const a=p.angle+(Math.random()*2-1)*w.sp;this.shots.push([p.x+Math.cos(p.angle)*14,p.y+Math.sin(p.angle)*14,Math.cos(a)*w.spd,Math.sin(a)*w.spd,p.i,w.life,w.dmg,p.weapon])}
+  const mvPen=p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0;
+  this.hit(p,p.angle+(Math.random()*2-1)*(w.sp+mvPen),w.dmg,[1500,1100,2800][p.weapon],p.weapon)}
  damage(p,d,who=null){if(!p.alive||p.god)return;p.hp=Math.max(0,p.hp-d);p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.de++;p.out=who!==null?'Acertado por '+this.nm[who]:'Eliminado';this.emit('k',p.x,p.y,p.i,who===null?-1:who);
@@ -112,7 +115,7 @@ class Match{
  ranking(){return [...this.p].sort((a,b)=>b.kos-a.kos||a.de-b.de||a.i-b.i).map(p=>p.i)}
  tick(dt){if(this.paused||this.status!=='live')return;const R=this.rd;
   for(const p of this.p)for(const n of ['cd','muzzle','hit','hitt'])p[n]=Math.max(0,p[n]-dt);
-  if(R.s==='freeze'){R.tm-=dt;for(const p of this.p){p.dx=p.dy=0;p.fire=false}if(R.tm<=0){R.s='run';this.emit('g',0,0,-1,1)}return}
+  if(R.s==='freeze'){R.tm-=dt;for(const p of this.p){p.dx=p.dy=0;p.vx=p.vy=0;p.fire=false}if(R.tm<=0){R.s='run';this.emit('g',0,0,-1,1)}return}
   if(R.s==='over'){R.tm-=dt;if(R.tm<=0){if(R.sc[0]>=WIN||R.sc[1]>=WIN)this.end(R.sc[0]>=WIN?0:1);else this.newRound(R.n+1,R.sc)}return}
   this.t+=dt;for(const s of this.st)s.ch=Math.min(60,s.ch+2.5*dt);
   for(const p of this.p){if(!p.alive)continue;
@@ -122,9 +125,9 @@ class Match{
    const mv=Math.hypot(p.dx,p.dy)>.1;let rn=0;
    if(p.run&&mv&&!p.exh&&p.sta>0){rn=1;p.sta=Math.max(0,p.sta-26*dt);if(p.sta<=0){p.exh=1;p.last='Sem fôlego! Solte o SHIFT e espere recuperar.'}}
    else{p.sta=Math.min(100,p.sta+(p.run?8:16)*dt);if(p.exh&&p.sta>=25)p.exh=0}
-   const l=Math.max(1,Math.hypot(p.dx,p.dy)),v=SPEED*(rn?1.45:1)*(p.hp<25?.88:1)*dt/l;
-   if(p.god){const g=v*1.9;p.x=Math.max(30,Math.min(W-30,p.x+p.dx*g));p.y=Math.max(30,Math.min(H-30,p.y+p.dy*g))}
-   else for(let k=0;k<3;k++){const nx=p.x+p.dx*v/3,ny=p.y+p.dy*v/3;if(!solid(nx,p.y,12))p.x=nx;if(!solid(p.x,ny,12))p.y=ny}
+   const l=Math.max(1,Math.hypot(p.dx,p.dy)),S0=SPEED*(rn?1.5:1)*(p.hp<25?.88:1),ac=Math.min(1,dt*(mv?11:14));p.vx+=(p.dx/l*S0*(mv?1:0)-p.vx)*ac;p.vy+=(p.dy/l*S0*(mv?1:0)-p.vy)*ac;
+   if(p.god){p.x=Math.max(30,Math.min(W-30,p.x+p.vx*dt*1.9));p.y=Math.max(30,Math.min(H-30,p.y+p.vy*dt*1.9))}
+   else for(let k=0;k<3;k++){const nx=p.x+p.vx*dt/3,ny=p.y+p.vy*dt/3;if(!solid(nx,p.y,12))p.x=nx;else p.vx=0;if(!solid(p.x,ny,12))p.y=ny;else p.vy=0}
    if(p.fire)this.shoot(p)}
   const keep=[];
   for(const s of this.shots){const [x,y,vx,vy,owner,life,d]=s,nx=x+vx*dt,ny=y+vy*dt;

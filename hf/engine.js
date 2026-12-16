@@ -85,7 +85,10 @@ class Match{
   if(p.mag[p.weapon]<=0){if(p.rs[p.weapon])p.reload=w.rl;return}
   const bot=p.i>=this.humans||p.ai,cdm=bot?[2.2,1.6,1.2][this.opts.diff]:1;
   p.mag[p.weapon]--;this.sync(p);p.cd=w.cd*cdm;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  const a=p.angle+(Math.random()*2-1)*(w.sp+(p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0));this.shots.push([p.x+Math.cos(p.angle)*14,p.y+Math.sin(p.angle)*14,Math.cos(a)*w.spd,Math.sin(a)*w.spd,p.i,w.life,w.dmg,p.weapon])}
+  if(p.weapon===2){const a=p.angle+(Math.random()*2-1)*(Math.hypot(p.dx,p.dy)>.1?.12:0),cx=Math.cos(a),cy=Math.sin(a);let L=0;while(L<2200&&!solid(p.x+cx*(L+12),p.y+cy*(L+12),2))L+=12;
+   const ot=p.tm;let best=null,bt=1e9;for(const q of this.p){if(q.tm===ot||!q.alive)continue;const t=(q.x-p.x)*cx+(q.y-p.y)*cy;if(t<0||t>L)continue;if(Math.abs((q.x-p.x)*cy-(q.y-p.y)*cx)<15&&t<bt){bt=t;best=q}}
+   const e=best?bt:L;this.emit('t',p.x,p.y,Math.round(p.x+cx*e),Math.round(p.y+cy*e));this.emit('w',p.x+cx*e,p.y+cy*e,2);if(best)this.damage(best,w.dmg,p.i);return}
+  const a=p.angle+(Math.random()*2-1)*w.sp;this.shots.push([p.x+Math.cos(p.angle)*14,p.y+Math.sin(p.angle)*14,Math.cos(a)*w.spd,Math.sin(a)*w.spd,p.i,w.life,w.dmg,p.weapon])}
  damage(p,d,who=null){if(!p.alive||p.god)return;p.hp=Math.max(0,p.hp-d);p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.de++;p.out=who!==null?'Acertado por '+this.nm[who]:'Eliminado';this.emit('k',p.x,p.y,p.i,who===null?-1:who);

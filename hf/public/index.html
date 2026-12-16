@@ -205,6 +205,7 @@ function watchPc(conn,tag){const pc=conn&&conn.peerConnection;if(!pc){dlog(tag+'
  pc.addEventListener('icegatheringstatechange',()=>dlog(tag+' coleta='+pc.iceGatheringState));
  pc.addEventListener('icecandidate',e=>{if(e.candidate)dlog(tag+' cand '+e.candidate.type+' '+(e.candidate.protocol||''))});
  pc.addEventListener('icecandidateerror',e=>dlog(tag+' erro-ice '+e.errorCode+' '+(e.url||'').slice(0,40)))}
+const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},{urls:['turn:freestun.net:3479','turns:freestun.net:5350'],username:'free',credential:'free'}],sdpSemantics:'unified-plan'}};
 const HS={room:null,peer:null,worker:null,lastT:0};
 const hClean=(n,fb)=>String(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14)||fb;
 const hClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -269,7 +270,7 @@ function hAttach(conn){const c={room:null,msgs:0};
 const hCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
 async function hostOpen(){await loadPeerLib();
  for(let k=0;k<8;k++){const code=hCode();
-  const ok=await new Promise(res=>{const p=new Peer('udoca-'+code,{debug:0});let done=false;const to=setTimeout(()=>{if(!done){done=true;try{p.destroy()}catch{}res('timeout')}},15000);
+  const ok=await new Promise(res=>{const p=new Peer('udoca-'+code,{debug:0,...ICE});let done=false;const to=setTimeout(()=>{if(!done){done=true;try{p.destroy()}catch{}res('timeout')}},15000);
    p.on('open',id=>{dlog('serviço de conexão OK, sala '+id);if(!done){done=true;clearTimeout(to);HS.peer=p;res('ok')}});
    p.on('error',e=>{dlog('erro peerjs: '+e.type);if(!done){done=true;clearTimeout(to);try{p.destroy()}catch{}res(e.type==='unavailable-id'?'taken':'fail')}else if(HS.peer===p&&e.type!=='peer-unavailable'){}})});
   if(ok==='ok'){HS.room={code,match:new Engine.Match(),clients:new Set(),owner:null,evBuf:[],lastSnap:0,acc:0};
@@ -279,7 +280,7 @@ async function hostOpen(){await loadPeerLib();
   if(ok==='timeout'||ok==='fail')throw Error('Não consegui criar a sala. Verifique a internet e tente de novo.')}
  throw Error('Não consegui gerar um código livre. Tente de novo.')}
 async function guestOpen(code){await loadPeerLib();
- return new Promise((res,rej)=>{const p=new Peer({debug:0});let done=false,stage='sinal',iv=0;
+ return new Promise((res,rej)=>{const p=new Peer({debug:0,...ICE});let done=false,stage='sinal',iv=0;
   const fail=m=>{if(!done){done=true;clearInterval(iv);try{p.destroy()}catch{}rej(Error(m))}};
   const to=setTimeout(()=>fail(stage==='sinal'?'Não consegui falar com o serviço que liga os jogadores. A rede pode estar bloqueando; tente outra rede ou outro navegador. (erro 1)':'Achei a sala, mas não consegui abrir a conexão direta com o anfitrião. Confirme que ele ainda está com a página aberta; se estiver, a rede (escola/empresa) pode estar bloqueando. (erro 2)'),30000);
   p.on('error',e=>{dlog('erro peerjs: '+e.type);fail(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código ou peça uma sala nova, pois o anfitrião pode ter fechado a página.':'Falha no serviço de conexão ('+e.type+'). Tente de novo em instantes. (erro 3)')});

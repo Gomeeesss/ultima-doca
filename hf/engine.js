@@ -84,7 +84,8 @@ class Match{
    if(j>=0){if(this.demand[j]>0){this.demand[j]--;p.bag=false;p.jobs++;p.points+=30;p.reserve=Math.min(80,p.reserve+10);p.item=(p.item+(Math.random()<.5?1:2))%3;
      p.last='Pedido entregue: +30 pontos e +10 de munição. Para se curar, use um POSTO DE REPARO.';this.log(this.nm[i]+' entregou um pedido.');this.emit('d',p.x,p.y,i,j)}else p.last='Esta linha já está abastecida. Leve a outra LINHA da mesma letra.';return}}
   p.last='Aproxime-se do posto indicado (feixe de luz) e aperte E.'}
- shoot(p){const need=p.weapon?2:1;if(p.reload||p.cd)return;
+ shoot(p){if(p.god){if(p.cd)return;p.cd=.045;p.muzzle=.11;p.ammo=10;this.emit('s',p.x,p.y,p.i,1);for(const sp of [-.18,-.09,0,.09,.18]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*760,Math.sin(a)*760,p.i,.9,9999])}return}
+  const need=p.weapon?2:1;if(p.reload||p.cd)return;
   if(p.ammo<need){if(p.reserve)p.reload=1.15;return}
   const cdm=[2.6,2,1.4][this.opts.diff],mul=p.dmgT>0?1.5:1;
   p.ammo-=need;p.cd=(p.weapon?.57:.23)*(p.i<this.humans&&!p.ai?1:cdm);p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
@@ -94,7 +95,7 @@ class Match{
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.out=who!==null?'Desativado por '+this.nm[who]:(who===null&&p.out==='npc'?'Atropelado':'Fora da zona');this.cells.push([p.x,p.y,0]);this.emit('k',p.x,p.y,p.i,who===null?-1:who);this.log(who!==null?this.nm[who]+' desativou '+this.nm[p.i]:this.nm[p.i]+' foi eliminado.');
    if(who!==null){this.p[who].kos++;this.p[who].points+=12}}}
  bot(p,dt){const D=this.opts.diff,pos=[p.x,p.y],zc=[this.cx,this.cy];p.think-=dt;
-  if(p.think<=0){p.think=D===2?rnd(.25,.5):rnd(.35,.7);let target=this.target(p);const tot=p.hp+p.shield,others=this.p.filter(q=>q.i!==p.i&&q.alive);
+  if(p.think<=0){p.think=D===2?rnd(.25,.5):rnd(.35,.7);let target=this.target(p);const tot=p.hp+p.shield,others=this.p.filter(q=>q.i!==p.i&&q.alive&&!q.god);
    const nearest=(arr,pt)=>arr.reduce((m,c)=>!m||dist(pt,[c.x??c[0],c.y??c[1]])<dist(pt,[m.x??m[0],m.y??m[1]])?c:m,null);
    if(p.persona==='caçador'&&!p.bag&&tot>50){const prey=nearest(others.filter(q=>dist(pos,[q.x,q.y])<520),pos);if(prey)target=[prey.x,prey.y]}
    if(this.pu.length&&!p.bag){const u=nearest(this.pu.filter(u=>dist(pos,[u.x,u.y])<260),pos);if(u)target=[u.x,u.y]}
@@ -136,7 +137,7 @@ class Match{
    if(p.run&&mv&&!p.exh&&p.sta>0){rn=1;p.sta=Math.max(0,p.sta-26*dt);if(p.sta<=0){p.exh=1;p.last='Sem energia! Solte o SHIFT e espere recuperar.'}}
    else{p.sta=Math.min(100,p.sta+(p.run?8:16)*dt);if(p.exh&&p.sta>=25)p.exh=0}
    const l=Math.max(1,Math.hypot(p.dx,p.dy)),v=(p.boost?365:p.bag?117:148)*MODELS[p.model].sp*(rn?1.45:1)*(p.hasteT>0?1.35:1)*(p.hp<25?.85:1)*dt/l;
-   for(let k=0;k<3;k++){const nx=p.x+p.dx*v/3,ny=p.y+p.dy*v/3;if(!solid(nx,p.y)&&!this.opBlock(p,nx,p.y))p.x=nx;if(!solid(p.x,ny)&&!this.opBlock(p,p.x,ny))p.y=ny}
+   if(p.god){const g=v*1.9;p.x=Math.max(30,Math.min(W-30,p.x+p.dx*g));p.y=Math.max(30,Math.min(H-30,p.y+p.dy*g))}else for(let k=0;k<3;k++){const nx=p.x+p.dx*v/3,ny=p.y+p.dy*v/3;if(!solid(nx,p.y)&&!this.opBlock(p,nx,p.y))p.x=nx;if(!solid(p.x,ny)&&!this.opBlock(p,p.x,ny))p.y=ny}
    if(p.fire)this.shoot(p);
    const pos=[p.x,p.y];
    if(dist(pos,[this.cx,this.cy])>this.radius)this.damage(p,(this.t<.6*dur?4:10)*dt);
@@ -162,7 +163,7 @@ class Match{
   if(live.length<=1)this.end(live.map(p=>p.i),live.length?'último operador em atividade':'zona encerrada');
   else if(this.t>=this.tEnd){const rank=p=>p.points*1e4+Math.round((p.hp+p.shield)*10),best=Math.max(...live.map(rank));this.end(live.filter(p=>rank(p)===best).map(p=>p.i),'fim do tempo: mais pontos e integridade')}}
  snapshot(){const r=n=>Math.round(n*10)/10;return {mode:this.status,t:this.t,drop:this.drop,rad:this.radius,count:1,pause:this.paused?1:0,ack:0,winner:this.winner,win:this.winners,x0:this.x0,tEnd:this.tEnd,rank:this.ranking(),nm:this.nm,
-  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:p.model,co:p.col,sta:Math.round(p.sta),ex:p.exh,pc:Math.round(p.pwcd*10)/10,pt:Math.round(p.pwT*10)/10,bst:p.boost,sh:p.shield,ammo:p.ammo,res:p.reserve,item:p.item,bag:p.bag?1:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:p.dash,jobs:p.jobs,kos:p.kos,pts:p.points,ext:p.extract,muzzle:p.muzzle,hit:p.hit,dmg:p.dmgT,haste:p.hasteT,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last})),
+  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:p.model,co:p.col,sta:Math.round(p.sta),ex:p.exh,pc:Math.round(p.pwcd*10)/10,pt:Math.round(p.pwT*10)/10,bst:p.boost,sh:p.shield,ammo:p.ammo,res:p.reserve,item:p.item,bag:p.bag?1:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:p.dash,jobs:p.jobs,kos:p.kos,pts:p.points,ext:p.extract,muzzle:p.muzzle,hit:p.hit,dmg:p.dmgT,haste:p.hasteT,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last,gh:p.god?1:0})),
   b:this.shots.map(s=>s.slice(0,5)),l:this.cells.filter(c=>!c[2]).map(c=>[c[0],c[1]]),st:this.st.map(s=>Math.round(s.ch)),u:this.pu.map(u=>[u.x,u.y,u.type]),stock:[...this.stock],dem:[...this.demand],npc:this.npcs.map(n=>[n.k,r(n.x),r(n.y),Math.round(n.a*100)/100]),feed:[...this.feed]}}
 }
 return {MODELS,Match,W,H,SPAWNS,DEP,DOCK,EXIT,ZC,BLOCKS,KINDS,CELLS,pickTarget,path,solid,clear}})();

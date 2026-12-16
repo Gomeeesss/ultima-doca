@@ -52,13 +52,13 @@ function pickTarget(p,stock,demand,t,x0){
  arr.forEach((d,j)=>{if(d[2]!==p.item)return;const dd=Math.hypot(d[0]-p.x,d[1]-p.y);if(dd<bb){bb=dd;bi=j}if(cnt[j]>0&&dd<bd){bd=dd;best=j}});
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Colhedor',hp:100,sp:1,pw:'Colheita'}];
-const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Sniper',mag:3,res:12,cd:1.3,dmg:100,spd:2300,life:1.15,sp:0,rl:2.6}];
+const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Sniper',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
 const HEAL=[[700,570],[2100,570],[1400,885],[1400,320],[700,1200],[2100,1200]];
 const WIN=8,PHASE_FREEZE=3.5,PHASE_OVER=4.5,SPEED=160;
 const TEAMS=['Vermelho','Azul'];
 const TSP=[[],[]];{const ys=[320,570,885,1200,1480];for(const y of ys)for(const dx of [150,270]){for(const t of [0,1]){const x=t?W-dx:dx;if(!solid(x,y,16))TSP[t].push([x,y])}}}
 const SPAWNS=[...TSP[0],...TSP[1]];
-function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,3],rs:[24,90,12],bag:false,alive:true,angle:team?Math.PI:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
+function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:team?Math.PI:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){total=Math.max(2,Math.min(18,total+(total%2)));const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=99999;this.drop=0;
@@ -74,7 +74,7 @@ class Match{
  log(s){this.feed=[...this.feed,s].slice(-4)}
  target(p){return [p.x,p.y]}
  newRound(n,sc){const R={n,s:'freeze',tm:PHASE_FREEZE,sc:[...sc],w:-1};this.rd=R;this.st.forEach(s=>s.ch=60);this.t=0;this.tEnd=this.roundLen();this.shots=[];
-  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,3],rs:[24,90,12],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:p.tm?Math.PI:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
+  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:p.tm?Math.PI:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
   this.log('Rodada '+n+' · '+TEAMS[0]+' '+sc[0]+' x '+sc[1]+' '+TEAMS[1])}
  sync(p){p.ammo=p.mag[p.weapon];p.reserve=p.rs[p.weapon]}
  action(i,k){const p=this.p[i];if(this.status!=='live'||!p||!p.alive||this.paused||this.rd.s!=='run')return;
@@ -85,7 +85,7 @@ class Match{
   if(p.mag[p.weapon]<=0){if(p.rs[p.weapon])p.reload=w.rl;return}
   const bot=p.i>=this.humans||p.ai,cdm=bot?[2.2,1.6,1.2][this.opts.diff]:1;
   p.mag[p.weapon]--;this.sync(p);p.cd=w.cd*cdm;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  const a=p.angle+(Math.random()*2-1)*w.sp;this.shots.push([p.x+Math.cos(p.angle)*14,p.y+Math.sin(p.angle)*14,Math.cos(a)*w.spd,Math.sin(a)*w.spd,p.i,w.life,w.dmg,p.weapon])}
+  const a=p.angle+(Math.random()*2-1)*(w.sp+(p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0));this.shots.push([p.x+Math.cos(p.angle)*14,p.y+Math.sin(p.angle)*14,Math.cos(a)*w.spd,Math.sin(a)*w.spd,p.i,w.life,w.dmg,p.weapon])}
  damage(p,d,who=null){if(!p.alive||p.god)return;p.hp=Math.max(0,p.hp-d);p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.de++;p.out=who!==null?'Acertado por '+this.nm[who]:'Eliminado';this.emit('k',p.x,p.y,p.i,who===null?-1:who);

@@ -199,7 +199,6 @@ class Match{
 return {MODELS,Match,W,H,SPAWNS,DEP,DOCK,EXIT,ZC,BLOCKS,KINDS,CELLS,pickTarget,path,solid,clear}})();
 
 // ---------- servidor dentro do navegador de quem cria a sala (conexão direta entre jogadores) ----------
-const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],sdpSemantics:'unified-plan'}};
 const HS={room:null,peer:null,worker:null,lastT:0};
 const hClean=(n,fb)=>String(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14)||fb;
 const hClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -263,7 +262,7 @@ function hAttach(conn){const c={room:null,msgs:0};
 const hCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
 async function hostOpen(){await loadPeerLib();
  for(let k=0;k<8;k++){const code=hCode();
-  const ok=await new Promise(res=>{const p=new Peer('udoca-'+code,{debug:0,...ICE});let done=false;const to=setTimeout(()=>{if(!done){done=true;try{p.destroy()}catch{}res('timeout')}},15000);
+  const ok=await new Promise(res=>{const p=new Peer('udoca-'+code,{debug:0});let done=false;const to=setTimeout(()=>{if(!done){done=true;try{p.destroy()}catch{}res('timeout')}},15000);
    p.on('open',()=>{if(!done){done=true;clearTimeout(to);HS.peer=p;res('ok')}});
    p.on('error',e=>{if(!done){done=true;clearTimeout(to);try{p.destroy()}catch{}res(e.type==='unavailable-id'?'taken':'fail')}else if(HS.peer===p&&e.type!=='peer-unavailable'){}})});
   if(ok==='ok'){HS.room={code,match:new Engine.Match(),clients:new Set(),owner:null,evBuf:[],lastSnap:0,acc:0};
@@ -273,11 +272,11 @@ async function hostOpen(){await loadPeerLib();
   if(ok==='timeout'||ok==='fail')throw Error('Não consegui criar a sala. Verifique a internet e tente de novo.')}
  throw Error('Não consegui gerar um código livre. Tente de novo.')}
 async function guestOpen(code){await loadPeerLib();
- return new Promise((res,rej)=>{const p=new Peer({debug:0,...ICE});let done=false,stage='sinal',iv=0;
+ return new Promise((res,rej)=>{const p=new Peer({debug:0});let done=false,stage='sinal',iv=0;
   const fail=m=>{if(!done){done=true;clearInterval(iv);try{p.destroy()}catch{}rej(Error(m))}};
   const to=setTimeout(()=>fail(stage==='sinal'?'Não consegui falar com o serviço que liga os jogadores. A rede pode estar bloqueando; tente outra rede ou outro navegador. (erro 1)':'Achei a sala, mas não consegui abrir a conexão direta com o anfitrião. Confirme que ele ainda está com a página aberta; se estiver, a rede (escola/empresa) pode estar bloqueando. (erro 2)'),30000);
   p.on('error',e=>fail(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código ou peça uma sala nova, pois o anfitrião pode ter fechado a página.':'Falha no serviço de conexão ('+e.type+'). Tente de novo em instantes. (erro 3)'));
-  p.on('open',()=>{stage='sala';const conn=p.connect('udoca-'+code,{reliable:true,serialization:'raw'});
+  p.on('open',()=>{stage='sala';const conn=p.connect('udoca-'+code,{reliable:true});
    iv=setInterval(()=>{const pc=conn.peerConnection;if(!done&&!conn.open&&pc&&pc.iceConnectionState==='failed')fail('Achei a sala, mas a rede bloqueou a conexão direta com o anfitrião. Tente com outra rede (por exemplo, o 4G do celular). (erro 4)')},1000);
    const w={get readyState(){return conn.open?1:0},onmessage:null,onclose:null,send(s){conn.send(s)},close(){try{conn.close();p.destroy()}catch{}}};
    conn.on('open',()=>{if(!done){done=true;clearTimeout(to);clearInterval(iv);res(w)}});

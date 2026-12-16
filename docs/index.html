@@ -272,15 +272,16 @@ async function hostOpen(){await loadPeerLib();
   if(ok==='timeout'||ok==='fail')throw Error('Não consegui criar a sala. Verifique a internet e tente de novo.')}
  throw Error('Não consegui gerar um código livre. Tente de novo.')}
 async function guestOpen(code){await loadPeerLib();
- return new Promise((res,rej)=>{const p=new Peer({debug:0});let done=false;
-  const fail=m=>{if(!done){done=true;try{p.destroy()}catch{}rej(Error(m))}};
-  const to=setTimeout(()=>fail('Não consegui conectar na sala. Confira o código e a internet (algumas redes de escola bloqueiam).'),25000);
-  p.on('error',e=>fail(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código com quem criou.':'Não consegui conectar na sala. Tente de novo.'));
-  p.on('open',()=>{const conn=p.connect('udoca-'+code,{reliable:true,serialization:'raw'});
+ return new Promise((res,rej)=>{const p=new Peer({debug:0});let done=false,stage='sinal',iv=0;
+  const fail=m=>{if(!done){done=true;clearInterval(iv);try{p.destroy()}catch{}rej(Error(m))}};
+  const to=setTimeout(()=>fail(stage==='sinal'?'Não consegui falar com o serviço que liga os jogadores. A rede pode estar bloqueando; tente outra rede ou outro navegador. (erro 1)':'Achei a sala, mas não consegui abrir a conexão direta com o anfitrião. Confirme que ele ainda está com a página aberta; se estiver, a rede (escola/empresa) pode estar bloqueando. (erro 2)'),30000);
+  p.on('error',e=>fail(e.type==='peer-unavailable'?'Sala não encontrada. Confira o código ou peça uma sala nova, pois o anfitrião pode ter fechado a página.':'Falha no serviço de conexão ('+e.type+'). Tente de novo em instantes. (erro 3)'));
+  p.on('open',()=>{stage='sala';const conn=p.connect('udoca-'+code,{reliable:true,serialization:'raw'});
+   iv=setInterval(()=>{const pc=conn.peerConnection;if(!done&&!conn.open&&pc&&pc.iceConnectionState==='failed')fail('Achei a sala, mas a rede bloqueou a conexão direta com o anfitrião. Tente com outra rede (por exemplo, o 4G do celular). (erro 4)')},1000);
    const w={get readyState(){return conn.open?1:0},onmessage:null,onclose:null,send(s){conn.send(s)},close(){try{conn.close();p.destroy()}catch{}}};
-   conn.on('open',()=>{if(!done){done=true;clearTimeout(to);res(w)}});
+   conn.on('open',()=>{if(!done){done=true;clearTimeout(to);clearInterval(iv);res(w)}});
    conn.on('data',d=>{w.onmessage&&w.onmessage({data:d})});
-   conn.on('close',()=>{w.onclose&&w.onclose()});conn.on('error',()=>{w.onclose&&w.onclose()})})})}
+   conn.on('close',()=>{w.onclose&&w.onclose()});conn.on('error',()=>{if(!done)fail('Achei a sala, mas a conexão com o anfitrião falhou. Tente de novo. (erro 5)');else w.onclose&&w.onclose()})})})}
 
 'use strict';
 const $=v=>document.getElementById(v),cv=$('field');

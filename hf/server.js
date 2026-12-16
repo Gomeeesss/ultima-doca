@@ -62,7 +62,7 @@ function refreshLobby(room) {          // no saguão, deixa a partida com um pil
 function addClient(room, c) {
   let slot = 0; const used = new Set([...room.clients].map(x => x.slot));
   while (used.has(slot)) slot++;
-  c.slot = slot; c.room = room; c.seq = 0; c.msgs = 0;
+  c.slot = slot; c.room = room; c.seq = 0; c.msgs = 0; c.ready = false;
   c.name = clean(c.rawName, 'Jogador' + (slot + 1));
   room.clients.add(c);
   if (!room.owner) room.owner = c;
@@ -86,7 +86,7 @@ function removeClient(c) {
 function startMatch(room, c, o) {
   const m = room.match;
   if (c !== room.owner || (m.status !== 'lobby' && m.status !== 'end')) return;
-  ordered(room).forEach((x, i) => { x.slot = i; x.seq = 0; });
+  ordered(room).forEach((x, i) => { x.slot = i; x.seq = 0; x.ready = false; });
   const n = room.clients.size, opts = {
     diff: clamp(Math.round(+o?.diff || 0), 0, 2),
     dur: [150, 210, 300].includes(+o?.dur) ? +o.dur : 210,
@@ -131,6 +131,7 @@ function onMessage(c, raw) {
   }
   const room = c.room; if (!room) return;
   if (d.t === 'start') return startMatch(room, c, d.opts);
+  if (d.t === 'rdy') { const st = room.match.status; if (st === 'lobby' || st === 'end') c.ready = !!d.v; return; }
   if (d.t === 'cfg') { const st = room.match.status; if (st === 'lobby' || st === 'end') { c.model = d.model; c.col = d.col; if (st === 'lobby') refreshLobby(room); } return; }
   if (d.t === 'in') {
     const m = room.match, q = m.p[c.slot];
@@ -156,6 +157,7 @@ setInterval(() => {
     if (now - room.lastSnap >= 55) {
       room.lastSnap = now;
       const s = m.snapshot(); s.count = room.clients.size;
+      if (m.status === 'lobby' || m.status === 'end') s.lob = ordered(room).map(c => [c.slot, c.name, c.model | 0, c.col | 0, c.ready ? 1 : 0, c === room.owner ? 1 : 0]);
       const notes = s.p.map(p => p.note); s.p.forEach(p => { p.note = ''; });   // a dica de cada jogador vai só para ele
       if ((room.sn = (room.sn || 0) + 1) % 20 !== 1) delete s.nm;               // nomes só de tempos em tempos
       const body = ',"ev":' + JSON.stringify(room.evBuf) + ',"s":' + JSON.stringify(s, round) + '}';

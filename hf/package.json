@@ -1,0 +1,11 @@
+{
+  "name": "ultima-doca-online",
+  "version": "1.0.0",
+  "description": "Servidor online do jogo Última Doca (salas de até 18 jogadores)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "UNLICENSED",
+  "private": true
+}

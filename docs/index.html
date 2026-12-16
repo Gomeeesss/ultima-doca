@@ -342,7 +342,10 @@ function onWs(m){switch(m.t){
  case'own':net.owner=!!m.owner;break;
  case'err':net.msg=m.why;if(net.role==='solo'&&net.ws){try{net.ws.close()}catch{}net.ws=null}break;
  case'snap':net.lastSnap=performance.now();snap=m.s;applyPal(snap);snap.ack=m.ack||0;if(m.nt!==undefined&&snap.p[me])snap.p[me].note=m.nt;stamp=net.lastSnap;commands=commands.filter(c=>c[0]>snap.ack);if(snap.nm)names.splice(0,names.length,...snap.nm);handleEvents(m.ev);break}}
-async function connect(first){net.msg=first.t==='create'?'Criando a sala…':'Conectando à sala…';try{const w=first.t==='create'?await hostOpen():await guestOpen(first.code);net.ws=w;w.onmessage=e=>{let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch{return}onWs(m)};w.onclose=()=>{net.ws=null;if(net.role==='guest')err='A conexão com a sala caiu (o anfitrião pode ter fechado a página). Recarregue para voltar.'};emitNet(first.t,Object.assign({model:myModel,col:myCol},first))}catch(e){net.msg=e.message}}
+function wsOpen(){return new Promise((res,rej)=>{let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){rej(Error('Online indisponível nesta página.'));return}
+ const to=setTimeout(()=>{try{w.close()}catch{}rej(Error('O servidor não respondeu. Se ele estava dormindo, espere 1 minuto e tente de novo.'))},60000);
+ w.onopen=()=>{clearTimeout(to);res(w)};w.onerror=()=>{clearTimeout(to);rej(Error('Não consegui conectar ao servidor online.'))}})}
+async function connect(first){net.msg=first.t==='create'?'Criando a sala…':'Conectando à sala…';try{const w=window.UD_WS?await wsOpen():first.t==='create'?await hostOpen():await guestOpen(first.code);net.ws=w;w.onmessage=e=>{let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch{return}onWs(m)};w.onclose=()=>{net.ws=null;if(net.role==='guest')err='A conexão com a sala caiu (o anfitrião pode ter fechado a página). Recarregue para voltar.'};emitNet(first.t,Object.assign({model:myModel,col:myCol},first))}catch(e){net.msg=e.message}}
 let hdrop=false;const isOwner=()=>net.role==='solo'||!!net.owner;
 function createRoom(){if(net.role!=='solo')return;connect({t:'create',name:nickname()})}
 function joinRoom(){const code=$('code').value.trim().toUpperCase();if(net.role!=='solo'||code.length!==4){net.msg='Digite o código de 4 letras.';return}connect({t:'join',code,name:nickname()})}

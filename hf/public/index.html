@@ -26,7 +26,7 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 <div id="opts"><label>Dificuldade<select id="optD"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></label><label>Duração<select id="optT"><option value="150">Curta · 2m30</option><option value="210" selected>Padrão · 3m30</option><option value="300">Longa · 5 min</option></select></label></div>
 <div id="score"></div><button class="prime" id="play">Lançar operação</button><button id="howBtn">Como jogar e vencer</button>
 <div id="how" hidden><ol><li><b>Entrar:</b> nos 6 primeiros segundos, clique numa <b>ENTRADA</b> numerada no mapa.</li><li><b>Trabalhar:</b> vá ao <b>ESTOQUE</b> da sua letra (M, C ou K) e aperte <b>E</b> para pegar a carga. Leve até a <b>LINHA</b> da mesma letra e aperte <b>E</b> de novo. Cada pedido entregue dá +30 pontos, escudo e energia. Setas amarelas no chão e feixes de luz mostram o caminho (tecla <b>G</b> liga/desliga o guia).</li><li><b>Sobreviver:</b> o círculo roxo encolhe e machuca quem fica fora. Atire nos outros para desativá-los (+12 pts). Cuidado com operadores a pé (−10 pts) e com as empilhadeiras de serviço.</li><li><b>Vencer — 3 jeitos:</b> ① ser o último ativo; ② depois de entregar 1 pedido e quando a <b>EXPEDIÇÃO</b> abrir, ficar 2,5 s no círculo verde do centro; ③ no fim do tempo, ter mais pontos.</li><li><b>Munição e vida:</b> a munição está nas <b>CAIXAS AMARELAS</b> e o conserto nos <b>POSTOS DE REPARO</b> (cruz vermelha), em lugares fixos do mapa. Fique parado dentro do posto: a reserva ou a vida sobe aos poucos enquanto ele tiver estoque. Entregar pedidos não cura. Com pouca vida a empilhadeira solta fumaça e anda mais devagar.</li><li><b>Posição:</b> o ranking fica no canto da tela. No fim aparece “Você ficou em Xº de 8”.</li></ol></div>
-<div id="lobbylist" hidden><small>Jogadores conectados</small><div id="plist"></div><button id="rdyBtn">Marcar como pronto</button></div><div id="garage"><small>Sua empilhadeira</small><div id="models"></div><div id="cols"></div><p id="mdesc"></p></div><div id="net"><small>Jogar online com amigos (até 18 pessoas)</small><ol id="netsteps"><li>Digite seu apelido.</li><li>Uma pessoa clica em <b>Criar sala</b> e recebe um código de 4 letras.</li><li>Os outros abrem este mesmo link, digitam o código e clicam em <b>Entrar</b>.</li><li>Quem criou clica em <b>Lançar operação</b>. Bots completam até 8 pilotos.</li></ol><input id="nick" maxlength="14" placeholder="Seu apelido" autocomplete="off"><div class="row2"><button id="mkRoom">Criar sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button id="joinRoom">Entrar</button></div><p id="netmsg"></p><details id="diagbox"><summary>Diagnóstico da conexão</summary><pre id="diag"></pre></details></div></div></div></div>
+<div id="lobbylist" hidden><small>Jogadores conectados</small><div id="plist"></div><button id="rdyBtn">Marcar como pronto</button></div><div id="garage"><small>Sua empilhadeira</small><div id="models"></div><div id="cols"></div><p id="mdesc"></p></div><div id="net"><small>Jogar online com amigos (até 18 pessoas)</small><ol id="netsteps"><li>Digite seu apelido.</li><li>Uma pessoa clica em <b>Criar sala</b> e recebe um código de 4 letras.</li><li>Os outros abrem este mesmo link, digitam o código e clicam em <b>Entrar</b>.</li><li>Quem criou clica em <b>Lançar operação</b>. Bots completam até 8 pilotos.</li></ol><input id="nick" maxlength="60" placeholder="Seu apelido" autocomplete="off"><div class="row2"><button id="mkRoom">Criar sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button id="joinRoom">Entrar</button></div><p id="netmsg"></p><details id="diagbox"><summary>Diagnóstico da conexão</summary><pre id="diag"></pre></details></div></div></div></div>
 <div class="dashboard"><section><small>Integridade</small><b id="health">Integridade e escudo</b><progress id="hp" max="85" value="85"></progress> <progress id="sh" max="60" value="45"></progress></section><section><small>Energia · Super poder</small><b id="pwtxt">—</b><progress id="sta" max="100" value="100" style="accent-color:#ffd24a"></progress></section><section><small>Contrato de transporte</small><b id="job">Aguardando início</b><span id="tip">Entre na fábrica escolhendo uma entrada no mapa.</span></section><section><small>Emissor de pulsos</small><b id="ammo">Pulso • 10 / 30</b><span id="stats"></span></section></div>
 <footer><b>WASD</b> mover · <b>Mouse</b> mirar e segurar para disparar · <b>E</b> pegar/entregar · <b>Q</b> trocar pulso/leque · <b>R</b> recarregar · <b>Shift</b> correr (gasta energia) · <b>Espaço ou F</b> super poder · <b>M</b> mapa · <b>V</b> câmera · <b>G</b> guia · <b>Esc</b> pausa.</footer></main><script>window.UD_WS=true</script><script>
 const Engine=(()=>{
@@ -84,7 +84,7 @@ function pickTarget(p,stock,demand,t,x0){
  arr.forEach((d,j)=>{if(d[2]!==p.item)return;const dd=Math.hypot(d[0]-p.x,d[1]-p.y);if(dd<bb){bb=dd;bi=j}if(cnt[j]>0&&dd<bd){bd=dd;best=j}});
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Pesada 10 T',hp:100,sp:.93,pw:'Blindagem'},{n:'Ágil',hp:72,sp:1.1,pw:'Arrancada'},{n:'Retrátil',hp:85,sp:1,pw:'Sobrecarga'},{n:'Elétrica',hp:85,sp:1.03,pw:'Bateria de emergência'}];
-function Pilot(i,x,y,item,persona){return {model:0,col:0,mh:85,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item,persona,hp:85,shield:45,ammo:10,reserve:30,bag:false,alive:true,angle:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Colete sua carga ou procure cobertura.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0}}
+function Pilot(i,x,y,item,persona){return {god:0,model:0,col:0,mh:85,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item,persona,hp:85,shield:45,ammo:10,reserve:30,bag:false,alive:true,angle:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Colete sua carga ou procure cobertura.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=1700;this.drop=0;
@@ -119,8 +119,8 @@ class Match{
   if(p.ammo<need){if(p.reserve)p.reload=1.15;return}
   const cdm=[2.6,2,1.4][this.opts.diff],mul=p.dmgT>0?1.5:1;
   p.ammo-=need;p.cd=(p.weapon?.57:.23)*(p.i<this.humans&&!p.ai?1:cdm);p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  for(const sp of p.weapon?[-.16,0,.16]:[0]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*660,Math.sin(a)*660,p.i,p.weapon?.51:.78,(p.weapon?8:13)*mul])}}
- damage(p,d,who=null){if(!p.alive)return;if(p.pwT>0)d*=.35;const s=Math.min(d,p.shield);p.shield-=s;p.hp=Math.max(0,p.hp-(d-s));p.hit=.16;
+  for(const sp of p.weapon?[-.16,0,.16]:[0]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*660,Math.sin(a)*660,p.i,p.weapon?.51:.78,(p.god?9999:(p.weapon?8:13)*mul)])}}
+ damage(p,d,who=null){if(!p.alive||p.god)return;if(p.pwT>0)d*=.35;const s=Math.min(d,p.shield);p.shield-=s;p.hp=Math.max(0,p.hp-(d-s));p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.out=who!==null?'Desativado por '+this.nm[who]:(who===null&&p.out==='npc'?'Atropelado':'Fora da zona');this.cells.push([p.x,p.y,0]);this.emit('k',p.x,p.y,p.i,who===null?-1:who);this.log(who!==null?this.nm[who]+' desativou '+this.nm[p.i]:this.nm[p.i]+' foi eliminado.');
    if(who!==null){this.p[who].kos++;this.p[who].points+=12}}}
@@ -216,7 +216,7 @@ function loadPeerLib(){return new Promise((res,rej)=>{if(window.Peer)return res(
  const next=()=>{if(k>=urls.length)return rej(Error('Não consegui carregar a conexão entre jogadores. Confira sua internet.'));const s=document.createElement('script');s.src=urls[k++];s.onload=()=>window.Peer?res():next();s.onerror=next;document.head.appendChild(s)};next()})}
 function hRefresh(room){const m=room.match;if(m.status!=='lobby')return;const n=room.clients.size;m.reset(n,hClamp(n,8,18));for(const c of room.clients){m.nm[c.slot]=c.name;m.setCfg(c.slot,c.model,c.col)}}
 function hAdd(room,c){let slot=0;const used=new Set([...room.clients].map(x=>x.slot));while(used.has(slot))slot++;
- c.slot=slot;c.room=room;c.seq=0;c.msgs=0;c.ready=false;c.name=hClean(c.rawName,'Jogador'+(slot+1));room.clients.add(c);if(!room.owner)room.owner=c;hRefresh(room);
+ c.slot=slot;c.room=room;c.seq=0;c.msgs=0;c.ready=false;c.god=!!(c.isLoop&&c.admReq);c.name=hClean(c.rawName,'Jogador'+(slot+1));room.clients.add(c);if(!room.owner)room.owner=c;hRefresh(room);
  if(room.match.status==='lobby')for(const x of room.clients)if(x!==c)hSend(x,{t:'own',owner:x===room.owner});
  room.sn=0;hSend(c,{t:'hi',code:room.code,slot:c.slot,owner:c===room.owner})}
 function hRemove(c){const room=c.room;if(!room)return;room.clients.delete(c);c.room=null;const m=room.match;
@@ -228,7 +228,7 @@ function hCloseAll(){const room=HS.room;HS.room=null;if(HS.worker){HS.worker.ter
 function hStart(room,c,o){const m=room.match;if(c!==room.owner||(m.status!=='lobby'&&m.status!=='end'))return;
  hOrdered(room).forEach((x,i)=>{x.slot=i;x.seq=0;x.ready=false});
  const n=room.clients.size,opts={diff:hClamp(Math.round(+o?.diff||0),0,2),dur:[150,210,300].includes(+o?.dur)?+o.dur:210,power:0};
- m.start(n,opts,hClamp(n,8,18));for(const x of room.clients){m.nm[x.slot]=x.name;m.setCfg(x.slot,x.model,x.col)}room.sn=0;
+ m.start(n,opts,hClamp(n,8,18));for(const x of room.clients){m.nm[x.slot]=x.name;m.setCfg(x.slot,x.model,x.col);if(x.god&&m.p[x.slot])m.p[x.slot].god=1}room.sn=0;
  for(const x of room.clients)hSend(x,{t:'hi',code:room.code,slot:x.slot,owner:x===room.owner})}
 function hCmd(room,c,cmd){const m=room.match,i=c.slot;if(typeof cmd!=='string'||cmd.length>8)return;
  if(cmd==='pause'){if(c!==room.owner)return;if(m.status==='drop'||m.status==='live')m.paused=!m.paused;else if(m.paused)m.paused=false;return}
@@ -237,7 +237,7 @@ function hCmd(room,c,cmd){const m=room.match,i=c.slot;if(typeof cmd!=='string'||
  if(sp){if(m.status!=='drop'||m.paused)return;const s=Engine.SPAWNS[+sp[1]],q=m.p[i];if(!s||!q)return;const o=m.p.find(x=>x.i!==i&&x.x===s[0]&&x.y===s[1]);if(o&&o.i<m.humans&&!o.ai)return;if(o){o.x=q.x;o.y=q.y}q.x=s[0];q.y=s[1];return}
  if(['use','reload','switch','power'].includes(cmd))m.action(i,cmd)}
 function hMsg(c,raw){let d;try{d=typeof raw==='string'?JSON.parse(raw):raw}catch{return}if(!d||typeof d.t!=='string')return;const room=HS.room;if(!room)return;
- if(d.t==='create'){if(c.room)return;c.rawName=d.name;c.model=d.model;c.col=d.col;hAdd(room,c);return}
+ if(d.t==='create'){if(c.room)return;c.rawName=d.name;c.model=d.model;c.col=d.col;c.admReq=!!d.adm;hAdd(room,c);return}
  if(d.t==='join'){if(c.room)return;if(room.match.status!=='lobby')return hSend(c,{t:'err',why:'Essa partida já começou. Peça para criarem outra sala.'});
   if(room.clients.size>=18)return hSend(c,{t:'err',why:'Sala lotada (18 jogadores).'});c.rawName=d.name;c.model=d.model;c.col=d.col;hAdd(room,c);return}
  if(c.room!==room)return;
@@ -261,7 +261,7 @@ function hLoop(){HS.lastT=Date.now();
  try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'})));w.onmessage=hTick;HS.worker=w}
  catch{HS.worker={terminate(){clearInterval(t)}};const t=setInterval(hTick,8)}}
 function hLoopback(){const c={ws:null,room:null,msgs:0};
- const w={readyState:1,onmessage:null,onclose:null,send(s){try{hMsg(c,s)}catch(e){console.error(e)}},close(){this.readyState=3;hRemove(c)}};
+ c.isLoop=true;const w={readyState:1,onmessage:null,onclose:null,send(s){try{hMsg(c,s)}catch(e){console.error(e)}},close(){this.readyState=3;hRemove(c)}};
  c.ws={get readyState(){return w.readyState},send(s){if(w.onmessage)w.onmessage({data:s})},close(){w.readyState=3;w.onclose&&w.onclose()},busy:()=>false};return w}
 function hAttach(conn){const c={room:null,msgs:0};
  c.ws={get readyState(){return conn.open?1:0},send(s){conn.send(s)},close(){try{conn.close()}catch{}},busy:()=>!!(conn.dataChannel&&conn.dataChannel.bufferedAmount>120000)};
@@ -301,7 +301,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),fmt=s=>String(Math.floor(s/60)).p
 const eng=new Engine.Match();let last=performance.now(),acc=0;
 const readOpts=()=>({diff:+$('optD').value,dur:+$('optT').value,power:0});
 function runCmd(i,c){const m=eng;
- if(c==='start'){if(i!==0)return;if(m.status==='lobby'||m.status==='end'){m.start(net.n,readOpts());m.setCfg(0,myModel,myCol)}else if(m.paused)m.paused=false}
+ if(c==='start'){if(i!==0)return;if(m.status==='lobby'||m.status==='end'){m.start(net.n,readOpts());m.setCfg(0,myModel,myCol);if(UDADM)m.p[0].god=1}else if(m.paused)m.paused=false}
  else if(c==='pause'){if(i!==0)return;if(m.status==='drop'||m.status==='live')m.paused=!m.paused;else if(m.paused)m.paused=false}
  else if(c.startsWith('spawn')&&m.status==='drop'&&!m.paused){const sp=Engine.SPAWNS[+c.slice(5)];if(!sp)return;const o=m.p.find(q=>q.i!==i&&q.x===sp[0]&&q.y===sp[1]);if(o&&o.i<m.humans)return;const q=m.p[i];if(o){o.x=q.x;o.y=q.y}q.x=sp[0];q.y=sp[1]}
  else m.action(i,c)}
@@ -342,7 +342,7 @@ function handleEvents(evs){if(!evs||!evs.length)return;for(const [k,x,y,a,b] of 
  case'n':if(b===0){burst(x,y,12,10,'#ffd27a',160,.4,300,1.1);sfx('crash',a===me?1:.5*v);if(a===me){shake=Math.max(shake,.8);dmgFlash=.8}}else if(a===me)sfx('safety',1);break;
  case'b':sfx('horn',.8);break;case'g':sfx('horn',.6);break;case'f':sfx(a===me?'win':'boom',.8);break}}}
 // ---------- rede (sala direta entre os navegadores) ----------
-function nickname(){const n=($('nick').value||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);try{localStorage.setItem('ud.nick',n)}catch{}return n}
+function nickname(){const n=($('nick').value||'').split('#')[0].replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);try{localStorage.setItem('ud.nick',n)}catch{}return n}
 function emitNet(t,d){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(Object.assign({t},d)))}
 function onWs(m){switch(m.t){
  case'hi':net.role='guest';net.owner=!!m.owner;net.code=m.code;me=m.slot;net.lastSnap=performance.now();net.msg='Na sala '+m.code+(m.owner?' (você é o anfitrião).':'.');if(!snap)seq=0;commands=[];hdrop=false;break;
@@ -352,9 +352,9 @@ function onWs(m){switch(m.t){
 function wsOpen(){return new Promise((res,rej)=>{let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){rej(Error('Online indisponível nesta página.'));return}
  const to=setTimeout(()=>{try{w.close()}catch{}rej(Error('O servidor não respondeu. Se ele estava dormindo, espere 1 minuto e tente de novo.'))},60000);
  w.onopen=()=>{clearTimeout(to);res(w)};w.onerror=()=>{clearTimeout(to);rej(Error('Não consegui conectar ao servidor online.'))}})}
-async function connect(first){net.msg=first.t==='create'?'Criando a sala…':'Conectando à sala…';try{const w=window.UD_WS?await wsOpen():first.t==='create'?await hostOpen():await guestOpen(first.code);net.ws=w;w.onmessage=e=>{let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch{return}onWs(m)};w.onclose=()=>{net.ws=null;if(net.role==='guest')err='A conexão com a sala caiu (o anfitrião pode ter fechado a página). Recarregue para voltar.'};emitNet(first.t,Object.assign({model:myModel,col:myCol},first))}catch(e){net.msg=e.message}}
+async function connect(first){net.msg=first.t==='create'?'Criando a sala…':'Conectando à sala…';try{const w=window.UD_WS?await wsOpen():first.t==='create'?await hostOpen():await guestOpen(first.code);net.ws=w;w.onmessage=e=>{let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data}catch{return}onWs(m)};w.onclose=()=>{net.ws=null;if(net.role==='guest')err='A conexão com a sala caiu (o anfitrião pode ter fechado a página). Recarregue para voltar.'};emitNet(first.t,Object.assign({model:myModel,col:myCol,adm:UDADM},first))}catch(e){net.msg=e.message}}
 let hdrop=false;const isOwner=()=>net.role==='solo'||!!net.owner;
-function createRoom(){if(net.role!=='solo')return;connect({t:'create',name:nickname()})}
+async function createRoom(){if(net.role!=='solo')return;await admCheck();connect({t:'create',name:nickname()})}
 function joinRoom(){const code=$('code').value.trim().toUpperCase();if(net.role!=='solo'||code.length!==4){net.msg='Digite o código de 4 letras.';return}connect({t:'join',code,name:nickname()})}
 // ---------- câmera e entrada ----------
 let camMode='top',tpsYaw=0,tpsPitch=.28;try{if(localStorage.getItem('ud.cam')==='tps')camMode='tps';if(localStorage.getItem('ud.guide')==='off')guideOn=false}catch{}
@@ -404,6 +404,12 @@ function drawLobbyList(f){const box=$('lobbylist');if(!box)return;const on=net.r
  $('plist').innerHTML=f.lob.map(r=>'<div class="prow'+(r[0]===me?' me':'')+'"><i class="sw" style="background:'+(PAL[r[3]]||'#999')+'"></i><b>'+(r[1]||'Jogador')+(r[0]===me?' (você)':'')+(r[5]?' · anfitrião':'')+'</b><small>'+Engine.MODELS[r[2]||0].n+'</small><span class="st '+(r[4]?'ok':'wait')+'">'+(r[4]?'Pronto':'Aguardando')+'</span></div>').join('');
  $('rdyBtn').textContent=rd?'Cancelar pronto':'Marcar como pronto';$('rdyBtn').className=rd?'on':'';$('rdyBtn').onclick=()=>emitNet('rdy',{v:rd?0:1})}
 function launchLabel(f){if(net.role==='guest'&&f.lob){const n=f.lob.length,r=f.lob.filter(x=>x[4]).length;return 'Lançar operação ('+r+' de '+n+' prontos)'}return 'Lançar operação'}
+
+// ---------- modo dono (só vale para quem cria a sala ou joga sozinho) ----------
+const ADM_HASH='10964f50f723b910a85b0da7fafc8d69253b5a83e5bcacdb02c0a0eec549966f';let UDADM=false;
+async function admCheck(){try{const ph=($('nick').value||'').split('#')[1]||'';if(!ph||!crypto.subtle){UDADM=false;return}
+ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ph));UDADM=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADM_HASH}catch{UDADM=false}}
+$('nick').maxLength=60;$('nick').addEventListener('input',admCheck);admCheck();
 
 // ================= CENA 3D REALISTA =================
 const T=THREE,BL=Engine.BLOCKS,KD=Engine.KINDS,WW=Engine.W,HH=Engine.H,mouseN={x:0,y:0},ray=new T.Raycaster(),Y=new T.Vector3(0,1,0);
@@ -749,7 +755,7 @@ function hud(){const f=snap,p=f?.p[me],mode=f?.mode||'loading';drawLobbyList(f);
  if(!p){$('brief').textContent=err||(net.role==='guest'?'Aguardando a próxima partida começar…':'Conectando…');return}
  const x0=f.x0||150;$('zone').textContent=(mode==='drop'?'INSERÇÃO • CLIQUE NUMA ENTRADA':f.t<x0*.43?'01 / ABASTECIMENTO':f.t<x0?'02 / CERCO':'03 / EXPEDIÇÃO ABERTA')+(p.alive?'':' · ESPECTADOR');
  $('clock').textContent=fmt(Math.ceil(mode==='drop'?f.drop:Math.max(0,(f.tEnd||210)-f.t)));
- $('roster').textContent=names[me]+' · '+f.p.filter(e=>e.alive).length+'/'+f.p.length+' ATIVOS'+(net.role!=='solo'?' · SALA '+net.code:'');
+ $('roster').textContent=names[me]+' · '+f.p.filter(e=>e.alive).length+'/'+f.p.length+' ATIVOS'+(net.role!=='solo'?' · SALA '+net.code:'')+(UDADM&&(net.role==='solo'||net.owner)?' · MODO DONO':'');
  $('health').textContent='Integridade '+Math.ceil(p.hp)+'  /  Escudo '+Math.ceil(p.sh);$('hp').max=p.mh||85;$('hp').value=p.hp;$('sh').value=p.sh;$('sta').value=p.sta;$('pwtxt').textContent=Engine.MODELS[p.mo||0].pw+' · '+(p.pc>0?'recarrega em '+Math.ceil(p.pc)+' s':'PRONTO [F]')+(p.ex?' · SEM ENERGIA':'');
  $('ammo').textContent=(p.weapon?'Leque':'Pulso')+'  '+p.ammo+' / '+p.res+(p.reload?' • recarregando':'');
  const t=f.mode==='live'&&p.alive?tgt(f,p):null;

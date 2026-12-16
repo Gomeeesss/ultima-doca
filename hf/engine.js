@@ -53,7 +53,7 @@ function pickTarget(p,stock,demand,t,x0){
  arr.forEach((d,j)=>{if(d[2]!==p.item)return;const dd=Math.hypot(d[0]-p.x,d[1]-p.y);if(dd<bb){bb=dd;bi=j}if(cnt[j]>0&&dd<bd){bd=dd;best=j}});
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Pesada 10 T',hp:100,sp:.93,pw:'Blindagem'},{n:'Ágil',hp:72,sp:1.1,pw:'Arrancada'},{n:'Retrátil',hp:85,sp:1,pw:'Sobrecarga'},{n:'Elétrica',hp:85,sp:1.03,pw:'Bateria de emergência'}];
-function Pilot(i,x,y,item,persona){return {model:0,col:0,mh:85,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item,persona,hp:85,shield:45,ammo:10,reserve:30,bag:false,alive:true,angle:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Colete sua carga ou procure cobertura.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0}}
+function Pilot(i,x,y,item,persona){return {god:0,model:0,col:0,mh:85,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item,persona,hp:85,shield:45,ammo:10,reserve:30,bag:false,alive:true,angle:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Colete sua carga ou procure cobertura.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=1700;this.drop=0;
@@ -88,8 +88,8 @@ class Match{
   if(p.ammo<need){if(p.reserve)p.reload=1.15;return}
   const cdm=[2.6,2,1.4][this.opts.diff],mul=p.dmgT>0?1.5:1;
   p.ammo-=need;p.cd=(p.weapon?.57:.23)*(p.i<this.humans&&!p.ai?1:cdm);p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  for(const sp of p.weapon?[-.16,0,.16]:[0]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*660,Math.sin(a)*660,p.i,p.weapon?.51:.78,(p.weapon?8:13)*mul])}}
- damage(p,d,who=null){if(!p.alive)return;if(p.pwT>0)d*=.35;const s=Math.min(d,p.shield);p.shield-=s;p.hp=Math.max(0,p.hp-(d-s));p.hit=.16;
+  for(const sp of p.weapon?[-.16,0,.16]:[0]){const a=p.angle+sp;this.shots.push([p.x,p.y,Math.cos(a)*660,Math.sin(a)*660,p.i,p.weapon?.51:.78,(p.god?9999:(p.weapon?8:13)*mul)])}}
+ damage(p,d,who=null){if(!p.alive||p.god)return;if(p.pwT>0)d*=.35;const s=Math.min(d,p.shield);p.shield-=s;p.hp=Math.max(0,p.hp-(d-s));p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
   if(!p.hp){p.alive=false;p.fire=false;p.diedAt=this.t;p.out=who!==null?'Desativado por '+this.nm[who]:(who===null&&p.out==='npc'?'Atropelado':'Fora da zona');this.cells.push([p.x,p.y,0]);this.emit('k',p.x,p.y,p.i,who===null?-1:who);this.log(who!==null?this.nm[who]+' desativou '+this.nm[p.i]:this.nm[p.i]+' foi eliminado.');
    if(who!==null){this.p[who].kos++;this.p[who].points+=12}}}

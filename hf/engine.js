@@ -54,13 +54,13 @@ function pickTarget(p,stock,demand,t,x0){
  arr.forEach((d,j)=>{if(d[2]!==p.item)return;const dd=Math.hypot(d[0]-p.x,d[1]-p.y);if(dd<bb){bb=dd;bi=j}if(cnt[j]>0&&dd<bd){bd=dd;best=j}});
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Colhedor',hp:100,sp:1,pw:'Colheita'}];
-const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Sniper',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
+const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Espinafre',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
 const HEAL=[[300,880],[1400,1050],[2450,900],[1100,1520],[1850,300],[600,330]];
 const WIN=8,PHASE_FREEZE=3.5,PHASE_OVER=4.5,SPEED=180;
 const TEAMS=['Vermelho','Azul'];
 const TSP=[[],[]];{for(const y of [1420,1520,1620])for(const x of [160,260,360])TSP[0].push([x,y]);for(const y of [150,250,350])for(const x of [1400,1550,1700])TSP[1].push([x,y])}
 const SPAWNS=[...TSP[0],...TSP[1]];
-function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:Math.atan2(900-y,1400-x),vx:0,vy:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
+function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:Math.atan2(900-y,1400-x),vx:0,vy:0,jz:0,jv:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){total=Math.max(2,Math.min(18,total+(total%2)));const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=99999;this.drop=0;
@@ -76,11 +76,12 @@ class Match{
  log(s){this.feed=[...this.feed,s].slice(-4)}
  target(p){return [p.x,p.y]}
  newRound(n,sc){const R={n,s:'freeze',tm:PHASE_FREEZE,sc:[...sc],w:-1};this.rd=R;this.st.forEach(s=>s.ch=60);this.t=0;this.tEnd=this.roundLen();this.shots=[];
-  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:Math.atan2(900-sp[1],1400-sp[0]),vx:0,vy:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
+  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:Math.atan2(900-sp[1],1400-sp[0]),vx:0,vy:0,jz:0,jv:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
   this.log('Rodada '+n+' · '+TEAMS[0]+' '+sc[0]+' x '+sc[1]+' '+TEAMS[1])}
  sync(p){p.ammo=p.mag[p.weapon];p.reserve=p.rs[p.weapon]}
  action(i,k){const p=this.p[i];if(this.status!=='live'||!p||!p.alive||this.paused||this.rd.s!=='run')return;
   if(k==='switch'||k==='w0'||k==='w1'||k==='w2'){const w=k==='switch'?(p.weapon+1)%3:+k[1];if(w!==p.weapon){p.weapon=w;p.reload=0;p.cd=.3;this.sync(p)}}
+  if(k==='jump'&&p.jz===0){p.jv=255}
   if(k==='reload'){const W_=WEAP[p.weapon];if(p.mag[p.weapon]<W_.mag&&p.rs[p.weapon]>0&&!p.reload)p.reload=W_.rl}}
  hit(p,ang,dmg,range,wk){const cx=Math.cos(ang),cy=Math.sin(ang);let L=0;while(L<range&&!solid(p.x+cx*(L+10),p.y+cy*(L+10),2))L+=10;
   let best=null,bt=1e9;for(const q of this.p){if(q.tm===p.tm||!q.alive)continue;const t=(q.x-p.x)*cx+(q.y-p.y)*cy;if(t<0||t>L)continue;if(Math.abs((q.x-p.x)*cy-(q.y-p.y)*cx)<15&&t<bt){bt=t;best=q}}
@@ -90,7 +91,7 @@ class Match{
   if(p.mag[p.weapon]<=0){if(p.rs[p.weapon])p.reload=w.rl;return}
   const bot=p.i>=this.humans||p.ai,cdm=bot?[2.2,1.6,1.2][this.opts.diff]:1;
   p.mag[p.weapon]--;this.sync(p);p.cd=w.cd*cdm;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  const mvPen=p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0;
+  const mvPen=(p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0)+(p.jz>2?.08:0);
   this.hit(p,p.angle+(Math.random()*2-1)*(w.sp+mvPen),w.dmg,[1500,1100,2800][p.weapon],p.weapon)}
  damage(p,d,who=null){if(!p.alive||p.god)return;p.hp=Math.max(0,p.hp-d);p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
@@ -122,6 +123,7 @@ class Match{
    if(p.i>=this.humans||p.ai){p.run=0;this.bot(p,dt)}else{p.lease-=dt;if(p.lease<=0){p.fire=false;p.dx=p.dy=0}}
    if(p.reload){p.reload=Math.max(0,p.reload-dt);if(!p.reload){const W_=WEAP[p.weapon],n=Math.min(W_.mag-p.mag[p.weapon],p.rs[p.weapon]);p.mag[p.weapon]+=n;p.rs[p.weapon]-=n;this.sync(p)}}
    {let used=0;if(p.hp<p.mh)for(const s of this.st){if(s.ch<=0||dist([p.x,p.y],[s.x,s.y])>=30)continue;const g=Math.min(s.ch,16*dt,p.mh-p.hp);p.hp+=g;s.ch-=g;used=1;p.last='Recuperando vida no posto de cura… fique parado.';if(!p.fl){p.fl=1;this.emit('c',p.x,p.y,p.i,1)}break}if(!used)p.fl=0}
+   if(p.jz>0||p.jv>0){p.jv-=900*dt;p.jz=Math.max(0,p.jz+p.jv*dt);if(!p.jz)p.jv=0}
    const mv=Math.hypot(p.dx,p.dy)>.1;let rn=0;
    if(p.run&&mv&&!p.exh&&p.sta>0){rn=1;p.sta=Math.max(0,p.sta-26*dt);if(p.sta<=0){p.exh=1;p.last='Sem fôlego! Solte o SHIFT e espere recuperar.'}}
    else{p.sta=Math.min(100,p.sta+(p.run?8:16)*dt);if(p.exh&&p.sta>=25)p.exh=0}
@@ -142,7 +144,7 @@ class Match{
   if(!a||!b)this.endRound(a?0:b?1:-1);
   else if(this.t>=this.tEnd){const ha=this.p.filter(p=>p.tm===0&&p.alive).reduce((s,p)=>s+p.hp,0),hb=this.p.filter(p=>p.tm===1&&p.alive).reduce((s,p)=>s+p.hp,0);this.endRound(Math.abs(ha-hb)<1?-1:ha>hb?0:1)}}
  snapshot(){const r=n=>Math.round(n*10)/10,R=this.rd;return {mode:this.status,t:this.t,drop:0,rad:99999,count:1,pause:this.paused?1:0,ack:0,winner:this.winner,win:this.winners,x0:9999,tEnd:this.tEnd,rank:this.ranking(),nm:this.nm,rd:{n:R.n,s:R.s,tm:r(R.tm),sc:R.sc,w:R.w},
-  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:0,co:p.col,tm:p.tm,sta:Math.round(p.sta),ex:p.exh,pc:0,pt:0,bst:0,sh:0,ammo:p.ammo,res:p.reserve,am:[p.mag[0],p.rs[0],p.mag[1],p.rs[1],p.mag[2],p.rs[2]],item:0,bag:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:0,jobs:p.de,de:p.de,kos:p.kos,pts:p.kos,ext:0,muzzle:p.muzzle,hit:p.hit,dmg:0,haste:0,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last,gh:p.god?1:0})),
+  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:0,co:p.col,tm:p.tm,sta:Math.round(p.sta),ex:p.exh,pc:0,pt:0,bst:0,sh:0,ammo:p.ammo,res:p.reserve,am:[p.mag[0],p.rs[0],p.mag[1],p.rs[1],p.mag[2],p.rs[2]],item:0,bag:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:0,jobs:p.de,de:p.de,kos:p.kos,pts:p.kos,ext:0,muzzle:p.muzzle,hit:p.hit,dmg:0,haste:0,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last,gh:p.god?1:0,jz:Math.round(p.jz)})),
   b:this.shots.map(s=>[s[0],s[1],s[2],s[3],s[4],s[7]]),l:[],st:this.st.map(s=>Math.round(s.ch)),u:[],stock:[],dem:[],npc:[],feed:[...this.feed]}}
 }
 return {HEAL,MODELS,WEAP,TEAMS,WIN,Match,W,H,SPAWNS,DEP,DOCK,EXIT,ZC,BLOCKS,KINDS,CELLS,pickTarget,path,solid,clear}})();

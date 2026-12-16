@@ -25,10 +25,10 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 <div class="modal" id="veil"><div class="card"><small id="kicker">Equipe contra equipe</small><h2 id="title">BATALHA DOS TOMATES</h2><p id="brief">Conectando…</p>
 <div id="opts"><label>Dificuldade<select id="optD"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></label><label>Tempo da rodada<select id="optT"><option value="150">Rodadas de 75 s</option><option value="210" selected>Rodadas de 105 s</option><option value="300">Rodadas de 150 s</option></select></label></div>
 <div id="score"></div><button class="prime" id="play">Começar partida</button><button id="howBtn">Como jogar e vencer</button>
-<div id="how" hidden><ol><li><b>Times:</b> Vermelho contra Azul. Os jogadores se dividem sozinhos e bots completam os times.</li><li><b>Rodadas:</b> cada rodada começa com 3 s parados. Quem eliminar todo o time rival ganha a rodada. Se o tempo acabar, vence o time com mais vida somada. Quem chegar a <b>8 rodadas</b> vence a partida (melhor de 15).</li><li><b>Armas:</b> <b>1</b> = <b>tomate</b> (tiro forte, 3 acertos derrubam); <b>2</b> = <b>milho</b> (rajada rápida, dano baixo); <b>3</b> = <b>sniper</b> (tiro instantâneo; dano alto: 2 acertos derrubam, só 2 balas por pente, muito lenta e erra se você estiver andando; botão direito liga a luneta). <b>R</b> recarrega. A munição enche a cada rodada.</li><li><b>Cura:</b> há 6 <b>postos de cura</b> (cruz verde) espalhados pelo mapa. Fique parado em cima para recuperar vida; eles enchem de novo com o tempo e a cada rodada.</li><li><b>Tiros:</b> todos os tiros chegam <b>na hora</b> (sem bala voando), com um rastro de luz. Atire apontando direto para o inimigo.</li><li><b>Mapa:</b> corredor longo (direita), meio (centro) e túneis (esquerda) levando a dois sites, o A e o B. O time Vermelho começa embaixo à esquerda; o Azul, no alto, no centro.</li><li><b>Câmera:</b> V troca entre 1ª pessoa, 3ª pessoa e visão de cima.</li><li><b>Movimento:</b> WASD anda, <b>Shift</b> corre (gasta fôlego). As estantes protegem dos tiros.</li><li><b>Morreu?</b> Você vira <b>espectador</b> e assiste um colega de time (clique ou setas ◀ ▶ trocam de jogador; M abre o mapa). Na próxima rodada volta com tudo cheio.</li></ol></div>
+<div id="how" hidden><ol><li><b>Times:</b> Vermelho contra Azul. Os jogadores se dividem sozinhos e bots completam os times.</li><li><b>Rodadas:</b> cada rodada começa com 3 s parados. Quem eliminar todo o time rival ganha a rodada. Se o tempo acabar, vence o time com mais vida somada. Quem chegar a <b>8 rodadas</b> vence a partida (melhor de 15).</li><li><b>Armas:</b> <b>1</b> = <b>tomate</b> (tiro forte, 3 acertos derrubam); <b>2</b> = <b>milho</b> (rajada rápida, dano baixo); <b>3</b> = <b>espinafre</b> (lançador de folhas de longo alcance) (tiro instantâneo; dano alto: 2 acertos derrubam, só 2 balas por pente, muito lenta e erra se você estiver andando; botão direito liga a luneta). <b>R</b> recarrega. A munição enche a cada rodada.</li><li><b>Cura:</b> há 6 <b>postos de cura</b> (cruz verde) espalhados pelo mapa. Fique parado em cima para recuperar vida; eles enchem de novo com o tempo e a cada rodada.</li><li><b>Tiros:</b> todos os tiros chegam <b>na hora</b> (sem bala voando), com um rastro de luz. Atire apontando direto para o inimigo.</li><li><b>Mapa:</b> corredor longo (direita), meio (centro) e túneis (esquerda) levando a dois sites, o A e o B. O time Vermelho começa embaixo à esquerda; o Azul, no alto, no centro.</li><li><b>Câmera:</b> V troca entre 1ª pessoa, 3ª pessoa e visão de cima.</li><li><b>Movimento:</b> WASD anda, <b>Espaço</b> pula (mira pior no ar), <b>Shift</b> corre (gasta fôlego). As estantes protegem dos tiros.</li><li><b>Morreu?</b> Você vira <b>espectador</b> e assiste um colega de time (clique ou setas ◀ ▶ trocam de jogador; M abre o mapa). Na próxima rodada volta com tudo cheio.</li></ol></div>
 <div id="lobbylist" hidden><small>Jogadores conectados</small><div id="plist"></div><button id="rdyBtn">Marcar como pronto</button></div><div id="garage"><small>Seu personagem</small><div id="models"></div><div id="cols"></div><p id="mdesc"></p></div><div id="net"><small>Jogar online com amigos (até 18 pessoas)</small><ol id="netsteps"><li>Digite seu apelido.</li><li>Uma pessoa clica em <b>Criar sala</b> e recebe um código de 4 letras.</li><li>Os outros abrem este mesmo link, digitam o código e clicam em <b>Entrar</b>.</li><li>Quem criou clica em <b>Começar partida</b>. Os times Vermelho e Azul se dividem sozinhos e bots completam até 8.</li><li><small>Quem cria a sala é o “servidor”: precisa deixar esta aba aberta e visível, de preferência num computador com boa internet. Se ele fechar a página, a partida acaba.</small></li></ol><input id="nick" maxlength="60" placeholder="Seu apelido" autocomplete="off"><div class="row2"><button id="mkRoom">Criar sala</button><input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button id="joinRoom">Entrar</button></div><p id="netmsg"></p><details id="diagbox"><summary>Diagnóstico da conexão</summary><pre id="diag"></pre></details></div></div></div></div>
 <div class="dashboard"><section><small>Vida</small><b id="health">Integridade e escudo</b><progress id="hp" max="85" value="85"></progress> <progress id="sh" max="60" value="45"></progress></section><section><small>Fôlego</small><b id="pwtxt">—</b><progress id="sta" max="100" value="100" style="accent-color:#ffd24a"></progress></section><section><small>Objetivo</small><b id="job">Aguardando início</b><span id="tip">Elimine o time rival.</span></section><section><small>Arma</small><b id="ammo">Pulso • 10 / 30</b><span id="stats"></span></section></div>
-<footer><b>WASD</b> mover · <b>Mouse</b> mirar e segurar para atirar · <b>1</b> tomate · <b>2</b> milho · <b>3</b> sniper (botão direito = luneta) · <b>R</b> recarregar · <b>Shift</b> correr (gasta fôlego) · <b>M</b> mapa · <b>V</b> câmera · <b>Esc</b> pausa.</footer></main><script>
+<footer><b>WASD</b> mover · <b>Mouse</b> mirar e segurar para atirar · <b>1</b> tomate · <b>2</b> milho · <b>3</b> espinafre (botão direito = luneta) · <b>R</b> recarregar · <b>Espaço</b> pular · <b>Shift</b> correr (gasta fôlego) · <b>M</b> mapa · <b>V</b> câmera · <b>Esc</b> pausa.</footer></main><script>
 const Engine=(()=>{
 const W=2800,H=1800;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -85,13 +85,13 @@ function pickTarget(p,stock,demand,t,x0){
  arr.forEach((d,j)=>{if(d[2]!==p.item)return;const dd=Math.hypot(d[0]-p.x,d[1]-p.y);if(dd<bb){bb=dd;bi=j}if(cnt[j]>0&&dd<bd){bd=dd;best=j}});
  const j=best>=0?best:bi;return {kind:p.bag?'T':'D',idx:j,pos:[arr[j][0],arr[j][1]]}}
 const MODELS=[{n:'Colhedor',hp:100,sp:1,pw:'Colheita'}];
-const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Sniper',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
+const WEAP=[{n:'Tomate',mag:6,res:24,cd:.55,dmg:46,spd:820,life:.85,sp:.015,rl:1.7},{n:'Milho',mag:30,res:90,cd:.085,dmg:11,spd:930,life:.7,sp:.06,rl:2.0},{n:'Espinafre',mag:2,res:6,cd:2,dmg:70,spd:1800,life:1,sp:0,rl:3.2}];
 const HEAL=[[300,880],[1400,1050],[2450,900],[1100,1520],[1850,300],[600,330]];
 const WIN=8,PHASE_FREEZE=3.5,PHASE_OVER=4.5,SPEED=180;
 const TEAMS=['Vermelho','Azul'];
 const TSP=[[],[]];{for(const y of [1420,1520,1620])for(const x of [160,260,360])TSP[0].push([x,y]);for(const y of [150,250,350])for(const x of [1400,1550,1700])TSP[1].push([x,y])}
 const SPAWNS=[...TSP[0],...TSP[1]];
-function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:Math.atan2(900-y,1400-x),vx:0,vy:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
+function Pilot(i,x,y,team,persona){return {god:0,model:0,col:team?2:1,tm:team,mh:100,sta:100,exh:0,run:0,pwcd:0,pwT:0,healT:0,i,x,y,item:0,persona,hp:100,shield:0,ammo:6,reserve:24,mag:[6,30,2],rs:[24,90,6],bag:false,alive:true,angle:Math.atan2(900-y,1400-x),vx:0,vy:0,jz:0,jv:0,dx:0,dy:0,fire:false,lease:0,cd:0,reload:0,dash:0,boost:0,weapon:0,kos:0,de:0,jobs:0,points:0,extract:0,think:0,route:[],target:null,last:'Elimine o time rival.',muzzle:0,hit:0,dmgT:0,hasteT:0,hitang:0,hitt:0,diedAt:0,out:'',npcCd:0,opCd:0,rt:0}}
 class Match{
  constructor(){this.opts={diff:1,dur:210,power:0};this.reset(0)}
  reset(humans,total=8){total=Math.max(2,Math.min(18,total+(total%2)));const o=this.opts;this.humans=humans;this.nm=[...NAMES];this.t=0;this.status='lobby';this.winner='';this.winners=[];this.cx=ZC[0];this.cy=ZC[1];this.radius=99999;this.drop=0;
@@ -107,11 +107,12 @@ class Match{
  log(s){this.feed=[...this.feed,s].slice(-4)}
  target(p){return [p.x,p.y]}
  newRound(n,sc){const R={n,s:'freeze',tm:PHASE_FREEZE,sc:[...sc],w:-1};this.rd=R;this.st.forEach(s=>s.ch=60);this.t=0;this.tEnd=this.roundLen();this.shots=[];
-  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:Math.atan2(900-sp[1],1400-sp[0]),vx:0,vy:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
+  for(const p of this.p){const sp=TSP[p.tm][p.i>>1]||TSP[p.tm][0];Object.assign(p,{x:sp[0],y:sp[1],alive:true,hp:100,mh:100,mag:[6,30,2],rs:[24,90,6],weapon:0,ammo:6,reserve:24,reload:0,cd:0,fire:false,dx:0,dy:0,angle:Math.atan2(900-sp[1],1400-sp[0]),vx:0,vy:0,jz:0,jv:0,sta:100,exh:0,out:'',route:[],think:0,hit:0,hitt:0,muzzle:0,last:'Rodada '+n+': elimine o time rival!'})}
   this.log('Rodada '+n+' · '+TEAMS[0]+' '+sc[0]+' x '+sc[1]+' '+TEAMS[1])}
  sync(p){p.ammo=p.mag[p.weapon];p.reserve=p.rs[p.weapon]}
  action(i,k){const p=this.p[i];if(this.status!=='live'||!p||!p.alive||this.paused||this.rd.s!=='run')return;
   if(k==='switch'||k==='w0'||k==='w1'||k==='w2'){const w=k==='switch'?(p.weapon+1)%3:+k[1];if(w!==p.weapon){p.weapon=w;p.reload=0;p.cd=.3;this.sync(p)}}
+  if(k==='jump'&&p.jz===0){p.jv=255}
   if(k==='reload'){const W_=WEAP[p.weapon];if(p.mag[p.weapon]<W_.mag&&p.rs[p.weapon]>0&&!p.reload)p.reload=W_.rl}}
  hit(p,ang,dmg,range,wk){const cx=Math.cos(ang),cy=Math.sin(ang);let L=0;while(L<range&&!solid(p.x+cx*(L+10),p.y+cy*(L+10),2))L+=10;
   let best=null,bt=1e9;for(const q of this.p){if(q.tm===p.tm||!q.alive)continue;const t=(q.x-p.x)*cx+(q.y-p.y)*cy;if(t<0||t>L)continue;if(Math.abs((q.x-p.x)*cy-(q.y-p.y)*cx)<15&&t<bt){bt=t;best=q}}
@@ -121,7 +122,7 @@ class Match{
   if(p.mag[p.weapon]<=0){if(p.rs[p.weapon])p.reload=w.rl;return}
   const bot=p.i>=this.humans||p.ai,cdm=bot?[2.2,1.6,1.2][this.opts.diff]:1;
   p.mag[p.weapon]--;this.sync(p);p.cd=w.cd*cdm;p.muzzle=.11;this.emit('s',p.x,p.y,p.i,p.weapon);
-  const mvPen=p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0;
+  const mvPen=(p.weapon===2&&Math.hypot(p.dx,p.dy)>.1?.12:0)+(p.jz>2?.08:0);
   this.hit(p,p.angle+(Math.random()*2-1)*(w.sp+mvPen),w.dmg,[1500,1100,2800][p.weapon],p.weapon)}
  damage(p,d,who=null){if(!p.alive||p.god)return;p.hp=Math.max(0,p.hp-d);p.hit=.16;
   if(who!==null){const w=this.p[who];p.hitang=Math.atan2(w.y-p.y,w.x-p.x);p.hitt=1.3;this.emit('h',p.x,p.y,p.i,who)}
@@ -153,6 +154,7 @@ class Match{
    if(p.i>=this.humans||p.ai){p.run=0;this.bot(p,dt)}else{p.lease-=dt;if(p.lease<=0){p.fire=false;p.dx=p.dy=0}}
    if(p.reload){p.reload=Math.max(0,p.reload-dt);if(!p.reload){const W_=WEAP[p.weapon],n=Math.min(W_.mag-p.mag[p.weapon],p.rs[p.weapon]);p.mag[p.weapon]+=n;p.rs[p.weapon]-=n;this.sync(p)}}
    {let used=0;if(p.hp<p.mh)for(const s of this.st){if(s.ch<=0||dist([p.x,p.y],[s.x,s.y])>=30)continue;const g=Math.min(s.ch,16*dt,p.mh-p.hp);p.hp+=g;s.ch-=g;used=1;p.last='Recuperando vida no posto de cura… fique parado.';if(!p.fl){p.fl=1;this.emit('c',p.x,p.y,p.i,1)}break}if(!used)p.fl=0}
+   if(p.jz>0||p.jv>0){p.jv-=900*dt;p.jz=Math.max(0,p.jz+p.jv*dt);if(!p.jz)p.jv=0}
    const mv=Math.hypot(p.dx,p.dy)>.1;let rn=0;
    if(p.run&&mv&&!p.exh&&p.sta>0){rn=1;p.sta=Math.max(0,p.sta-26*dt);if(p.sta<=0){p.exh=1;p.last='Sem fôlego! Solte o SHIFT e espere recuperar.'}}
    else{p.sta=Math.min(100,p.sta+(p.run?8:16)*dt);if(p.exh&&p.sta>=25)p.exh=0}
@@ -173,7 +175,7 @@ class Match{
   if(!a||!b)this.endRound(a?0:b?1:-1);
   else if(this.t>=this.tEnd){const ha=this.p.filter(p=>p.tm===0&&p.alive).reduce((s,p)=>s+p.hp,0),hb=this.p.filter(p=>p.tm===1&&p.alive).reduce((s,p)=>s+p.hp,0);this.endRound(Math.abs(ha-hb)<1?-1:ha>hb?0:1)}}
  snapshot(){const r=n=>Math.round(n*10)/10,R=this.rd;return {mode:this.status,t:this.t,drop:0,rad:99999,count:1,pause:this.paused?1:0,ack:0,winner:this.winner,win:this.winners,x0:9999,tEnd:this.tEnd,rank:this.ranking(),nm:this.nm,rd:{n:R.n,s:R.s,tm:r(R.tm),sc:R.sc,w:R.w},
-  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:0,co:p.col,tm:p.tm,sta:Math.round(p.sta),ex:p.exh,pc:0,pt:0,bst:0,sh:0,ammo:p.ammo,res:p.reserve,am:[p.mag[0],p.rs[0],p.mag[1],p.rs[1],p.mag[2],p.rs[2]],item:0,bag:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:0,jobs:p.de,de:p.de,kos:p.kos,pts:p.kos,ext:0,muzzle:p.muzzle,hit:p.hit,dmg:0,haste:0,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last,gh:p.god?1:0})),
+  p:this.p.map(p=>({id:p.i,x:p.x,y:p.y,hp:p.hp,mh:p.mh,mo:0,co:p.col,tm:p.tm,sta:Math.round(p.sta),ex:p.exh,pc:0,pt:0,bst:0,sh:0,ammo:p.ammo,res:p.reserve,am:[p.mag[0],p.rs[0],p.mag[1],p.rs[1],p.mag[2],p.rs[2]],item:0,bag:0,alive:p.alive?1:0,angle:p.angle,weapon:p.weapon,reload:p.reload,dash:0,jobs:p.de,de:p.de,kos:p.kos,pts:p.kos,ext:0,muzzle:p.muzzle,hit:p.hit,dmg:0,haste:0,hang:p.hitang,hitt:p.hitt,died:p.diedAt,out:p.out,note:p.last,gh:p.god?1:0,jz:Math.round(p.jz)})),
   b:this.shots.map(s=>[s[0],s[1],s[2],s[3],s[4],s[7]]),l:[],st:this.st.map(s=>Math.round(s.ch)),u:[],stock:[],dem:[],npc:[],feed:[...this.feed]}}
 }
 return {HEAL,MODELS,WEAP,TEAMS,WIN,Match,W,H,SPAWNS,DEP,DOCK,EXIT,ZC,BLOCKS,KINDS,CELLS,pickTarget,path,solid,clear}})();
@@ -215,7 +217,7 @@ function hCmd(room,c,cmd){const m=room.match,i=c.slot;if(typeof cmd!=='string'||
  if(cmd==='start'){if(c===room.owner&&m.paused)m.paused=false;return}
  const sp=/^spawn(\d{1,2})$/.exec(cmd);
  if(sp){if(m.status!=='drop'||m.paused)return;const s=Engine.SPAWNS[+sp[1]],q=m.p[i];if(!s||!q)return;const o=m.p.find(x=>x.i!==i&&x.x===s[0]&&x.y===s[1]);if(o&&o.i<m.humans&&!o.ai)return;if(o){o.x=q.x;o.y=q.y}q.x=s[0];q.y=s[1];return}
- if(['use','reload','switch','power','w0','w1','w2'].includes(cmd))m.action(i,cmd)}
+ if(['use','reload','switch','power','w0','w1','w2','jump'].includes(cmd))m.action(i,cmd)}
 function hMsg(c,raw){let d;try{d=typeof raw==='string'?JSON.parse(raw):raw}catch{return}if(!d||typeof d.t!=='string')return;const room=HS.room;if(!room)return;
  if(d.t==='create'){if(c.room)return;c.rawName=d.name;c.model=d.model;c.col=d.col;hAdd(room,c);return}
  if(d.t==='join'){if(c.room)return;if(room.match.status!=='lobby')return hSend(c,{t:'err',why:'Essa partida já começou. Peça para criarem outra sala.'});
@@ -372,7 +374,7 @@ $('pauseBtn').onclick=()=>command('pause');$('mapBtn').onclick=()=>openMap=!open
 $('audioBtn').onclick=()=>{audio=!audio;$('audioBtn').textContent=audio?'Som ligado':'Som desligado';ambient(audio);sfx('cell',1)};
 camLabel();guideLabel();$('camBtn').onclick=toggleCam;$('guideBtn').onclick=toggleGuide;$('howBtn').onclick=()=>{$('how').hidden=!$('how').hidden};try{$('nick').value=localStorage.getItem('ud.nick')||''}catch{}$('mkRoom').onclick=createRoom;$('joinRoom').onclick=joinRoom;
 const inField=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');const playing=()=>snap&&(snap.mode==='drop'||snap.mode==='live');
-onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){if(!playing())return;e.target.blur()}let k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(keys.has(k))return;keys.add(k);if(k==='m')openMap=!openMap;if(snap&&snap.p[me]&&!snap.p[me].alive){if(k==='arrowright'||k==='d'||k===' ')specNext(1);if(k==='arrowleft'||k==='a')specNext(-1)}if(k==='v')toggleCam();if(k==='g')toggleGuide();let a=({q:'switch','1':'w0','2':'w1','3':'w2',r:'reload',e:'use',escape:'pause',enter:'start'})[k];if(a)command(a)};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();shoot=false};
+onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){if(!playing())return;e.target.blur()}let k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey)return;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(keys.has(k))return;keys.add(k);if(k==='m')openMap=!openMap;if(snap&&snap.p[me]&&!snap.p[me].alive){if(k==='arrowright'||k==='d'||k===' ')specNext(1);if(k==='arrowleft'||k==='a')specNext(-1)}if(k==='v')toggleCam();if(k==='g')toggleGuide();let a=({q:'switch','1':'w0','2':'w1','3':'w2',' ':'jump',r:'reload',e:'use',escape:'pause',enter:'start'})[k];if(a)command(a)};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();shoot=false};
 
 // ---------- garagem: escolha do modelo e da cor ----------
 function applyPal(s){if(s&&s.p)s.p.forEach((q,i)=>{if(q.co!==undefined)colors[i]=PAL[q.co]||colors[i]})}
@@ -415,7 +417,7 @@ function updateAim(){camera.updateMatrixWorld();ray.setFromCamera(mouseN,camera)
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 const scene=new T.Scene();scene.background=new T.Color('#161d21');scene.fog=new T.Fog('#161d21',2600,7000);
 const camera=new T.PerspectiveCamera(48,1.6,2,9000),camLook=new T.Vector3(1400,0,900);camera.position.set(1400,2000,1800);
-const tracers=[];function spawnTracer(x0,z0,x1,z1,k){const len=Math.hypot(x1-x0,z1-z0);if(len<1)return;const th=[0,2.6,1.3,1.6][k||3];const m=new T.Mesh(new T.BoxGeometry(1,th,th),new T.MeshBasicMaterial({color:['#fff6c8','#ff5a4d','#ffd84a','#ffffff'][k||3],transparent:true,opacity:.95}));m.position.set((x0+x1)/2,24,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);m.scale.x=len;scene.add(m);tracers.push({m,t:0})}
+const tracers=[];function spawnTracer(x0,z0,x1,z1,k){const len=Math.hypot(x1-x0,z1-z0);if(len<1)return;const th=[0,2.6,1.3,1.6][k||3];const m=new T.Mesh(new T.BoxGeometry(1,th,th),new T.MeshBasicMaterial({color:['#fff6c8','#ff5a4d','#ffd84a','#8dff7a'][k||3],transparent:true,opacity:.95}));m.position.set((x0+x1)/2,24,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);m.scale.x=len;scene.add(m);tracers.push({m,t:0})}
 let specId=-1;
 function specList(f,p){const al=f.p.filter(q=>q.alive&&q.id!==me&&!q.gh);const tm=al.filter(q=>q.tm===p.tm);return tm.length?tm:al}
 function specPick(f,p){const L=specList(f,p);if(!L.length){specId=-1;return -1}if(!L.some(q=>q.id===specId))specId=L[0].id;return specId}
@@ -641,7 +643,7 @@ function render(){requestAnimationFrame(render);const now=performance.now(),time
  if(map){const tz=Math.tan(camera.fov*Math.PI/360),dd=Math.max(1950/(2*tz),2950/(2*tz*camera.aspect));dl=new T.Vector3(1400,0,930);dp=new T.Vector3(1400,dd*.94,930+dd*.34)}
  else if(tps){if(spec)tpsYaw=me3.a;if(!spec&&document.pointerLockElement!==cv){const mx=mouseN.x;if(Math.abs(mx)>.2)tpsYaw+=(mx-Math.sign(mx)*.2)*2.8*dt;tpsPitch=fps?clamp(.15-mouseN.y*.3,-.6,.9):clamp(.28-mouseN.y*.22,-.1,.7)}
   const c=Math.cos(tpsYaw),n=Math.sin(tpsYaw),rx=-n,rz=c,hgt=64+tpsPitch*160;
-  if(fps){dp=new T.Vector3(me3.x+c*5,(q_gh(p)?60:38)+Math.sin(me3.walk||0)*((me3.sp_||0)>.3?1.3:0),me3.y+n*5);dl=new T.Vector3(dp.x+c*300,dp.y-(tpsPitch-.1)*300,dp.z+n*300)}
+  if(fps){dp=new T.Vector3(me3.x+c*5,(q_gh(p)?60:38)+(me3.jz||0)+Math.sin(me3.walk||0)*((me3.sp_||0)>.3?1.3:0),me3.y+n*5);dl=new T.Vector3(dp.x+c*300,dp.y-(tpsPitch-.1)*300,dp.z+n*300)}
   else{dp=new T.Vector3(me3.x-c*145+rx*28,hgt,me3.y-n*145+rz*28);dl=new T.Vector3(me3.x+c*170+rx*8,16-tpsPitch*38,me3.y+n*170+rz*8)}}
  else{dl=new T.Vector3(me3.x,0,me3.y);dp=new T.Vector3(me3.x,400,me3.y+290)}
  const k=tps?1:camInit?.14:1;camInit=true;camera.position.lerp(dp,k);camLook.lerp(dl,k);
@@ -675,7 +677,7 @@ function render(){requestAnimationFrame(render);const now=performance.now(),time
   for(const m of [...marks.D,...marks.T,marks.X,...spawnMarks]){m.label.scale.set(tps?108:240,tps?14.4:32,1);m.label.position.y=tps?100:130;if(tps)m.beam.material.opacity*=.45}
   f.p.forEach((q,i)=>{const o=drones[i];o.root.visible=!!q.alive&&(!q.gh||i===me)&&!(fps&&i===(spec?specId:me));if(!q.alive)return;
    if(!!q.gh!==!!o.ghm){o.ghm=!!q.gh;o.root.traverse(ch=>{const ms=ch.material?[].concat(ch.material):[];ms.forEach(mt=>{if(o.ghm){mt.userData.o0=mt.opacity;mt.transparent=true;mt.opacity=Math.min(mt.opacity,.35)}else if(mt.userData.o0!==undefined)mt.opacity=mt.userData.o0;mt.needsUpdate=true})})}
-   const boosting=q.bst>0;o.rot.scale.setScalar(1);o.bodyMat.color.set(colors[i]);o.hp.material.color.set(colors[i]);o.root.position.set(o.x,q.gh?34+Math.sin(performance.now()/260)*5:0,o.y);o.rot.rotation.y=-o.a;
+   const boosting=q.bst>0;o.rot.scale.setScalar(1);o.bodyMat.color.set(colors[i]);o.hp.material.color.set(colors[i]);o.jz=o.jz===undefined?0:o.jz;o.jz+=((q.jz||0)-o.jz)*Math.min(1,dt*22);o.root.position.set(o.x,(q.gh?34+Math.sin(performance.now()/260)*5:0)+o.jz,o.y);o.rot.rotation.y=-o.a;
    if(o.lx!==null){const mv=(o.x-o.lx)*Math.cos(o.a)+(o.y-o.ly)*Math.sin(o.a);o.spin+=mv/8}const sp_=o.pl!==undefined?Math.hypot(o.x-o.pl,o.y-o.pq):0;o.pl=o.x;o.pq=o.y;o.walk=(o.walk||0)+sp_*.12;o.sp_=sp_;o.legs.forEach((l,k)=>l.rotation.z=sp_>.3?Math.sin(o.walk+k*Math.PI)*.8:0);o.lx=o.x;o.ly=o.y;
    o.bag.visible=false;o.gunMat.color.set(q.weapon===2?'#4b7a3a':q.weapon?'#f2c230':'#d63a2f');o.gun.scale.x=q.weapon===2?1.9:1;o.flash.visible=q.muzzle>0;o.flash.scale.setScalar(.8+q.muzzle*6);
    o.bodyMat.emissive.set(q.hit>0?'#ffffff':q.pt>0?'#2f8fff':q.dmg>0?'#ff7a00':'#000000');o.bodyMat.emissiveIntensity=q.hit>0?.8:.35;
@@ -723,17 +725,17 @@ function objectiveHTML(f,p,mode){
  let h='<h4>RODADA '+f.rd.n+' · seu time: <span style="color:'+TC[mine]+'">'+TN[mine]+'</span></h4>';
  h+=step('●','Seu time: <b>'+al(mine)+'/'+tot(mine)+'</b> vivos',al(mine)?'on':'');
  h+=step('●','Inimigos: <b>'+al(1-mine)+'/'+tot(1-mine)+'</b> vivos','');
- h+=step('🍅','<b>1</b> tomate · <b>2</b> milho · <b>3</b> sniper (botão direito = luneta) · <b>R</b> recarrega','');
+ h+=step('🍅','<b>1</b> tomate · <b>2</b> milho · <b>3</b> espinafre (botão direito = luneta) · <b>Espaço</b> pula · <b>R</b> recarrega','');
  h+=step('✚','Postos de <b>CURA</b> (cruz verde): fique parado em cima','');
  const top=f.rank.slice(0,4);h+='<h4>PLACAR DE ABATES</h4>'+top.map((id,i)=>'<div class="rk'+(id===me?' me':'')+(f.p[id].alive?'':' dead')+'"><b style="color:'+TC[f.p[id].tm]+'">'+(i+1)+'º</b> '+names[id]+'<span>'+f.p[id].kos+' / '+f.p[id].de+'</span></div>').join('');
  return h}
-const WN=['🍅 Tomate','🌽 Milho','🎯 Sniper'];
+const WN=['🍅 Tomate','🌽 Milho','🥬 Espinafre'];
 function coach(f,p,mode){if(!p||f.pause||mode!=='live')return {};const R=f.rd||{};
  if(R.s==='freeze')return {text:'RODADA '+R.n+' começa em '+Math.ceil(R.tm)+' · prepare-se! Tomate (1) · Milho (2)'};
  if(R.s==='over')return {text:R.w<0?'RODADA EMPATADA':'TIME '+TN[R.w].toUpperCase()+' GANHOU A RODADA '+R.n+' · '+R.sc[0]+' x '+R.sc[1],warn:R.w>=0&&R.w!==p.tm?1:0};
  if(!p.alive)return {text:specId>=0?'👁 ESPECTADOR · assistindo '+names[specId]+' · clique ou ◀ ▶ troca de jogador · M mapa':'Você foi eliminado. Espere a rodada acabar.'};
  if(camMode==='tps'&&document.pointerLockElement!==cv&&f.t<20)return {text:'Clique no jogo para capturar o mouse e mirar (Esc solta) · W/S frente-trás · A/D laterais'};
- if(f.t<8)return {text:'WASD move · mouse mira · botão esquerdo atira · 1 tomate · 2 milho · 3 sniper (botão direito = luneta) · V muda a câmera'};
+ if(f.t<8)return {text:'WASD move · mouse mira · botão esquerdo atira · 1 tomate · 2 milho · 3 espinafre (botão direito = luneta) · Espaço pula · V muda a câmera'};
  if(p.am&&p.am[p.weapon*2]<=0&&p.res<=0)return {text:'Sem munição desta arma! Troque (1 / 2 / 3).',warn:1};
  if(p.hp<50)return {text:'Vida baixa! Corra até um POSTO DE CURA (cruz verde no mapa) e fique parado nele.',warn:1};
  return {}}
@@ -751,7 +753,7 @@ function hud(){const f=snap,p=f?.p[me],mode=f?.mode||'loading';drawLobbyList(f);
  const a=p.am||[0,0,0,0];$('ammo').textContent=(WN[p.weapon]+'  ')+p.ammo+' / '+p.res+(p.reload?' • recarregando':'');
  $('job').textContent='Elimine o time '+TN[1-mine]+' · '+'1·2·3 troca de arma';
  $('tip').textContent=err||p.note;
- $('stats').textContent=p.kos+' abates · '+p.de+' mortes · 🍅 '+a[0]+'/'+a[1]+' · 🌽 '+a[2]+'/'+a[3]+' · 🎯 '+a[4]+'/'+a[5];
+ $('stats').textContent=p.kos+' abates · '+p.de+' mortes · 🍅 '+a[0]+'/'+a[1]+' · 🌽 '+a[2]+'/'+a[3]+' · 🥬 '+a[4]+'/'+a[5];
  const c=coach(f,p,mode);$('coach').textContent=c.text||'';$('coach').className=c.warn?'warn':'';$('coach').style.display=c.text?'block':'none';
  const oh=objectiveHTML(f,p,mode);if(oh!==lastObj){lastObj=oh;$('obj').innerHTML=oh}$('obj').style.display=oh&&!openMap?'block':'none';
  if(mode==='lobby'){$('title').textContent='BATALHA DOS TOMATES';$('brief').textContent=net.role==='solo'?'Seu time (Vermelho) contra o Azul: você e bots. Melhor de 15 rodadas (8 vitórias).':isOwner()?(f.count||1)+' jogador(es) na sala '+net.code+'. Passe o código '+net.code+' para os amigos entrarem; os times se dividem sozinhos (Vermelho/Azul) e bots completam. Lance quando todos estiverem aqui.':(f.count||1)+' jogador(es) na sala '+net.code+'. Aguardando o anfitrião começar.';$('play').textContent=isOwner()?launchLabel(f):'Aguardando anfitrião'}
